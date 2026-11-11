@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { motion, useReducedMotion, type PanInfo } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { CircuitTraces } from "@/components/site/CircuitTraces";
 
 /* ------------------------------------------------------------------ */
 /*  Slides — `image` apunta a /public/banners/*.                       */
@@ -285,6 +286,8 @@ function BrandSlide({ slide, index, show }: { slide: OfferSlide; index: number; 
           backgroundSize: "22px 22px",
         }}
       />
+      {/* Trazos de circuito animados (decorativos) */}
+      <CircuitTraces className="opacity-80" paused={!show} />
       <div className="relative flex h-full max-w-[34rem] flex-col justify-center gap-2 px-6 sm:gap-3 sm:px-12">
         {slide.eyebrow && (
           <motion.span

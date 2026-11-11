@@ -6,6 +6,7 @@ import {
 import { toast } from "sonner";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { btn, Counter, formatMXN, Logo, Reveal, SectionHead } from "./primitives";
+import { CircuitTraces } from "./CircuitTraces";
 import { useCart } from "./cart";
 import { whatsappUrl } from "@/lib/contact";
 import { cn } from "@/lib/utils";
@@ -270,6 +271,7 @@ export function Configurator() {
     <section id="configurador" className="scroll-mt-24 px-5 py-24">
       <Reveal className="bg-cta relative mx-auto max-w-6xl overflow-hidden rounded-3xl border border-border p-8 md:p-12">
         <div className="bg-grid absolute inset-0 opacity-60" />
+        <CircuitTraces className="opacity-50" />
         <div className="relative">
           <ol className="mb-8 flex flex-wrap items-center gap-2">
             {steps.map((s, i) => (

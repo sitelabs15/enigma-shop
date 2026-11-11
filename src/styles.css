@@ -189,6 +189,21 @@
 @utility marquee { animation: marquee 40s linear infinite; }
 @utility marquee-reverse { animation: marquee 40s linear infinite reverse; }
 
+/* ---- Trazos de circuito (decorativo) ---- */
+@keyframes circuit-pulse {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -100; }
+}
+@keyframes circuit-node {
+  0%, 100% { opacity: 0.18; }
+  45% { opacity: 0.95; }
+  70% { opacity: 0.35; }
+}
+.circuit-pulse { animation: circuit-pulse 8s linear infinite; }
+.circuit-node { animation: circuit-node 6s ease-in-out infinite; }
+.circuit-paused .circuit-pulse,
+.circuit-paused .circuit-node { animation-play-state: paused; }
+
 @property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
 @keyframes spin-angle { to { --angle: 360deg; } }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }

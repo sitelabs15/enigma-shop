@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import { CircuitTraces } from "@/components/site/CircuitTraces";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -81,7 +82,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Enigma Shop — Hardware y servicio técnico" },
-      { name: "description", content: "Piezas de PC, armado a medida y servicio técnico en México." },
+      {
+        name: "description",
+        content: "Piezas de PC, armado a medida y servicio técnico en México.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -112,6 +116,10 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        {/* Fondo decorativo global: trazos de circuito muy tenues */}
+        <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+          <CircuitTraces variant="page" className="opacity-45" />
+        </div>
         {children}
         <Scripts />
       </body>

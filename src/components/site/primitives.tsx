@@ -78,7 +78,7 @@ export function Logo({ className }: { className?: string }) {
 }
 
 const mxn = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 });
-export const formatMXN = (n: number) => mxn.format(n);
+export const formatMXN = (n: number) => `${mxn.format(n)} MXN`;
 
 export const btn = {
   primary:
