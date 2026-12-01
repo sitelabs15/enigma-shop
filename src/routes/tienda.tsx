@@ -1,7 +1,12 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowDownNarrowWide,
+  ArrowUpDown,
+  ArrowUpNarrowWide,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Cpu,
   Heart,
   Loader2,
@@ -23,15 +28,67 @@ import { whatsappUrl } from "@/lib/contact";
 import { cn } from "@/lib/utils";
 import { getCvaProductsFn, type CvaProduct } from "@/lib/cva";
 
+type PriceSort = "price-asc" | "price-desc";
+
+const PAGE_SIZE = 48;
+
+interface SubSegment {
+  id: string;
+  label: string;
+  match: (p: CvaProduct) => boolean;
+}
+
+const MONITOR_SEGMENTS: SubSegment[] = [
+  { id: "todos", label: "Todos", match: () => true },
+  {
+    id: "gaming",
+    label: "Gaming (100Hz+)",
+    match: (p) => /\b(100|120|144|165|170|180|200|240|280|360)\s*HZ\b|GAMER|GAMING/i.test(p.name),
+  },
+  {
+    id: "fhd",
+    label: "Full HD",
+    match: (p) => /FULL\s*HD|\bFHD\b|1920\s*[X×]\s*1080/i.test(p.name),
+  },
+  {
+    id: "qhd4k",
+    label: "QHD / 4K",
+    match: (p) => /\bQHD\b|\bWQHD\b|\b4K\b|\bUHD\b|2560\s*[X×]\s*1440|3840\s*[X×]\s*2160/i.test(p.name),
+  },
+  {
+    id: "curvos",
+    label: "Curvos",
+    match: (p) => /CURV/i.test(p.name),
+  },
+];
+
+const ACCESORIOS_SEGMENTS: SubSegment[] = [
+  { id: "todos", label: "Todos", match: () => true },
+  { id: "MOUSE", label: "Mouse", match: (p) => p.category === "MOUSE" },
+  { id: "TECLADOS", label: "Teclados", match: (p) => p.category === "TECLADOS" },
+  { id: "TECLADO Y MOUSE", label: "Teclado y Mouse", match: (p) => p.category === "TECLADO Y MOUSE" },
+  { id: "BOCINAS", label: "Bocinas", match: (p) => p.category === "BOCINAS" },
+  { id: "AUDIFONOS Y MICRO", label: "Audífonos y Micro", match: (p) => p.category === "AUDIFONOS Y MICRO" },
+  { id: "ACCESORIOS", label: "Otros accesorios", match: (p) => p.category === "ACCESORIOS" },
+];
+
+const SORT_OPTIONS = [
+  { value: undefined, label: "Destacados", icon: ArrowUpDown },
+  { value: "price-asc" as const, label: "Más barato", icon: ArrowDownNarrowWide },
+  { value: "price-desc" as const, label: "Más caro", icon: ArrowUpNarrowWide },
+];
+
 export const Route = createFileRoute("/tienda")({
   validateSearch: (
     search: Record<string, unknown>,
-  ): { categoria?: string; q?: string } => {
+  ): { categoria?: string; q?: string; orden?: PriceSort } => {
     const categoria = search["categoria"];
     const q = search["q"];
+    const orden = search["orden"];
     return {
       ...(typeof categoria === "string" ? { categoria } : {}),
       ...(typeof q === "string" ? { q } : {}),
+      ...(orden === "price-asc" || orden === "price-desc" ? { orden } : {}),
     };
   },
   loaderDeps: ({ search: { categoria, q } }) => ({ categoria, q }),
@@ -178,15 +235,10 @@ function ProductCard({
       {/* Detalles del Producto */}
       <div className="mt-3 flex flex-1 flex-col">
         <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-          <span className="font-mono truncate max-w-[150px]">
-            SKU: {product.sku}
-          </span>
+          <span className="font-mono truncate max-w-[150px]">SKU: {product.sku}</span>
           <span className="flex items-center gap-1 text-cyan">
             <span
-              className={cn(
-                "size-1.5 rounded-full",
-                product.inStock ? "bg-cyan" : "bg-amber-400",
-              )}
+              className={cn("size-1.5 rounded-full", product.inStock ? "bg-cyan" : "bg-amber-400")}
             />
             {product.inStock ? "En stock" : "Bajo pedido"}
           </span>
@@ -230,10 +282,7 @@ function ProductCard({
         </div>
 
         {/* Botones de acción */}
-        <div
-          className="mt-3 flex flex-col gap-2"
-          onClick={(e) => e.stopPropagation()}
-        >
+        <div className="mt-3 flex flex-col gap-2" onClick={(e) => e.stopPropagation()}>
           <AddToCartBtn p={product} />
           <a
             href={whatsappUrl(
@@ -253,14 +302,82 @@ function ProductCard({
 }
 
 function TiendaPage() {
-  const { categoria, q } = Route.useSearch();
+  const { categoria, q, orden } = Route.useSearch();
   const { products } = Route.useLoaderData();
   const navigate = useNavigate({ from: "/tienda" });
 
   const [searchTerm, setSearchTerm] = useState(q || "");
   const [selectedProduct, setSelectedProduct] = useState<CvaProduct | null>(null);
+  const [subSegment, setSubSegment] = useState("todos");
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const selectedCategory = CATEGORIES.find((c) => c.slug === categoria);
+  const subSegments =
+    categoria === "monitores"
+      ? MONITOR_SEGMENTS
+      : categoria === "accesorios"
+        ? ACCESORIOS_SEGMENTS
+        : null;
+
+  useEffect(() => {
+    setSubSegment("todos");
+    setVisibleCount(PAGE_SIZE);
+  }, [categoria, q, orden]);
+
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [subSegment]);
+
+  /* Slider de categorías: flechas laterales para llegar a las que quedan ocultas */
+  const pillsRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const updatePillScroll = useCallback(() => {
+    const el = pillsRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    const el = pillsRef.current;
+    updatePillScroll();
+    el?.addEventListener("scroll", updatePillScroll, { passive: true });
+    window.addEventListener("resize", updatePillScroll);
+    return () => {
+      el?.removeEventListener("scroll", updatePillScroll);
+      window.removeEventListener("resize", updatePillScroll);
+    };
+  }, [updatePillScroll]);
+
+  const scrollPills = (direction: 1 | -1) => {
+    const el = pillsRef.current;
+    if (!el) return;
+    el.scrollBy({
+      left: direction * Math.max(220, el.clientWidth * 0.6),
+      behavior: "smooth",
+    });
+  };
+
+  /* Subsegmentación + orden por precio */
+  const filteredProducts = useMemo(() => {
+    if (!subSegments || subSegment === "todos") return products;
+    const seg = subSegments.find((s) => s.id === subSegment);
+    return seg ? products.filter(seg.match) : products;
+  }, [products, subSegments, subSegment]);
+
+  const sortedProducts = useMemo(() => {
+    if (!orden) return filteredProducts;
+    return [...filteredProducts].sort((a, b) =>
+      orden === "price-asc" ? a.price - b.price : b.price - a.price,
+    );
+  }, [filteredProducts, orden]);
+
+  const visibleProducts = useMemo(
+    () => sortedProducts.slice(0, visibleCount),
+    [sortedProducts, visibleCount],
+  );
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -268,6 +385,7 @@ function TiendaPage() {
       search: {
         ...(categoria ? { categoria } : {}),
         ...(searchTerm.trim() ? { q: searchTerm.trim() } : {}),
+        ...(orden ? { orden } : {}),
       },
     });
   };
@@ -277,6 +395,7 @@ function TiendaPage() {
     navigate({
       search: {
         ...(categoria ? { categoria } : {}),
+        ...(orden ? { orden } : {}),
       },
     });
   };
@@ -328,7 +447,7 @@ function TiendaPage() {
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Buscar modelo, tarjeta, procesador..."
+              placeholder="Buscar modelo, monitor, teclado, procesador..."
               className="w-full rounded-full border border-border bg-card/80 py-2.5 pl-10 pr-9 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             />
             <Search className="absolute left-3.5 size-4 text-muted-foreground" />
@@ -344,52 +463,165 @@ function TiendaPage() {
           </form>
         </div>
 
-        {/* Selector de categorías en pastillas horizontales */}
-        <div className="mt-6 flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-          <Link
-            to="/tienda"
-            search={{ ...(q ? { q } : {}) }}
+        {/* Selector de categorías en pastillas horizontales, con flechas laterales */}
+        <div className="mt-6 flex items-center gap-1.5">
+          <button
+            type="button"
+            aria-label="Ver categorías anteriores"
+            onClick={() => scrollPills(-1)}
+            disabled={!canScrollLeft}
             className={cn(
-              "flex-none rounded-full px-4 py-2 text-xs font-medium transition-colors",
-              !categoria
-                ? "bg-primary text-primary-foreground shadow-glow"
-                : "border border-border bg-card/60 text-muted-foreground hover:bg-card hover:text-foreground",
+              "grid size-8 flex-none place-items-center rounded-full border border-border bg-card/80 text-foreground transition hover:border-primary hover:text-primary",
+              canScrollLeft ? "opacity-100" : "pointer-events-none opacity-0",
             )}
           >
-            Todos
-          </Link>
-          {CATEGORIES.map((cat) => {
-            const active = cat.slug === categoria;
-            return (
+            <ChevronLeft className="size-4" />
+          </button>
+
+          <div className="relative min-w-0 flex-1">
+            <div
+              ref={pillsRef}
+              className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none"
+            >
               <Link
-                key={cat.slug}
                 to="/tienda"
-                search={{ categoria: cat.slug, ...(q ? { q } : {}) }}
+                search={{ ...(q ? { q } : {}), ...(orden ? { orden } : {}) }}
                 className={cn(
-                  "flex flex-none items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-colors",
-                  active
+                  "flex-none rounded-full px-4 py-2 text-xs font-medium transition-colors",
+                  !categoria
                     ? "bg-primary text-primary-foreground shadow-glow"
                     : "border border-border bg-card/60 text-muted-foreground hover:bg-card hover:text-foreground",
                 )}
               >
-                <cat.icon className="size-3.5" />
-                <span>{cat.label}</span>
+                Todos
               </Link>
-            );
-          })}
+              {CATEGORIES.map((cat) => {
+                const active = cat.slug === categoria;
+                return (
+                  <Link
+                    key={cat.slug}
+                    to="/tienda"
+                    search={{
+                      categoria: cat.slug,
+                      ...(q ? { q } : {}),
+                      ...(orden ? { orden } : {}),
+                    }}
+                    className={cn(
+                      "flex flex-none items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-colors",
+                      active
+                        ? "bg-primary text-primary-foreground shadow-glow"
+                        : "border border-border bg-card/60 text-muted-foreground hover:bg-card hover:text-foreground",
+                    )}
+                  >
+                    <cat.icon className="size-3.5" />
+                    <span>{cat.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+
+            {/* Difuminado lateral para indicar que hay más categorías */}
+            <div
+              aria-hidden="true"
+              className={cn(
+                "pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-[#04060D] to-transparent transition-opacity duration-200",
+                canScrollLeft ? "opacity-100" : "opacity-0",
+              )}
+            />
+            <div
+              aria-hidden="true"
+              className={cn(
+                "pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-[#04060D] to-transparent transition-opacity duration-200",
+                canScrollRight ? "opacity-100" : "opacity-0",
+              )}
+            />
+          </div>
+
+          <button
+            type="button"
+            aria-label="Ver más categorías"
+            onClick={() => scrollPills(1)}
+            disabled={!canScrollRight}
+            className={cn(
+              "grid size-8 flex-none place-items-center rounded-full border border-border bg-card/80 text-foreground transition hover:border-primary hover:text-primary",
+              canScrollRight ? "opacity-100" : "pointer-events-none opacity-0",
+            )}
+          >
+            <ChevronRight className="size-4" />
+          </button>
+        </div>
+
+        {/* Subsegmentación para Monitores / Accesorios */}
+        {subSegments && (
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            {subSegments.map((seg) => {
+              const active = subSegment === seg.id;
+              return (
+                <button
+                  key={seg.id}
+                  type="button"
+                  onClick={() => setSubSegment(seg.id)}
+                  className={cn(
+                    "rounded-full px-3.5 py-1.5 text-[11px] font-medium transition-colors",
+                    active
+                      ? "border border-cyan/50 bg-navy text-cyan"
+                      : "border border-border bg-card/40 text-muted-foreground hover:bg-card hover:text-foreground",
+                  )}
+                >
+                  {seg.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Resultados + orden por precio */}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-muted-foreground">
+            {sortedProducts.length} {sortedProducts.length === 1 ? "producto" : "productos"}
+          </p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
+              <ArrowUpDown className="size-3.5" />
+              Ordenar
+            </span>
+            {SORT_OPTIONS.map((opt) => {
+              const active = (orden ?? undefined) === opt.value;
+              return (
+                <Link
+                  key={opt.label}
+                  to="/tienda"
+                  search={{
+                    ...(categoria ? { categoria } : {}),
+                    ...(q ? { q } : {}),
+                    ...(opt.value ? { orden: opt.value } : {}),
+                  }}
+                  className={cn(
+                    "flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-medium transition-colors",
+                    active
+                      ? "bg-primary text-primary-foreground shadow-glow"
+                      : "border border-border bg-card/60 text-muted-foreground hover:bg-card hover:text-foreground",
+                  )}
+                >
+                  <opt.icon className="size-3.5" />
+                  {opt.label}
+                </Link>
+              );
+            })}
+          </div>
         </div>
 
         {/* Cuadrícula de Productos */}
-        <div className="mt-8">
-          {products.length === 0 ? (
+        <div className="mt-6">
+          {sortedProducts.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-3xl border border-border bg-card/40 px-6 py-16 text-center">
               <Cpu className="size-12 text-muted-foreground/40" />
               <h2 className="mt-4 font-display text-lg font-semibold">
                 No encontramos productos en esta búsqueda
               </h2>
               <p className="mt-2 max-w-md text-sm text-muted-foreground">
-                Estamos actualizando el catálogo o el modelo solicitado está agotado.
-                Escríbenos y nuestro equipo te cotiza la pieza exacta con entrega rápida.
+                Estamos actualizando el catálogo o el modelo solicitado está agotado. Escríbenos y
+                nuestro equipo te cotiza la pieza exacta con entrega rápida.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <a
@@ -406,18 +638,31 @@ function TiendaPage() {
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {products.map((p) => (
-                <ProductCard key={p.id} product={p} onSelect={setSelectedProduct} />
-              ))}
-            </div>
+            <>
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {visibleProducts.map((p) => (
+                  <ProductCard key={p.id} product={p} onSelect={setSelectedProduct} />
+                ))}
+              </div>
+              {visibleCount < sortedProducts.length && (
+                <div className="mt-10 flex flex-col items-center gap-2">
+                  <p className="text-xs text-muted-foreground">
+                    Mostrando {visibleProducts.length} de {sortedProducts.length} productos
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+                    className={btn.ghost}
+                  >
+                    Ver más productos
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       </main>
-      <ProductDetailModal
-        product={selectedProduct}
-        onClose={() => setSelectedProduct(null)}
-      />
+      <ProductDetailModal product={selectedProduct} onClose={() => setSelectedProduct(null)} />
       <FinalCta />
       <Footer />
     </CartProvider>

@@ -138,7 +138,7 @@ export default function OffersBanner({
       {/* Viewport */}
       <motion.div
         onPanEnd={onPanEnd}
-        className="relative mx-auto aspect-[16/9] w-full touch-pan-y sm:aspect-[3.2/1]"
+        className="relative mx-auto aspect-[16/9] w-full touch-pan-y overflow-x-clip sm:aspect-[3.2/1]"
       >
         {slides.map((s, i) => {
           const d = offsetOf(i, active, n);

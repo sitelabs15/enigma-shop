@@ -112,8 +112,11 @@
 
 @layer base {
   * { border-color: var(--color-border); }
-  html { scroll-behavior: smooth; }
+  /* Evita scroll horizontal accidental (los elementos fijos como el navbar
+     se desplazan fuera de pantalla al hacer pan lateral en móvil). */
+  html { scroll-behavior: smooth; overflow-x: clip; }
   body {
+    overflow-x: clip;
     background-color: var(--color-background);
     background-image: var(--gradient-hero);
     background-attachment: fixed;

@@ -7,6 +7,9 @@ import {
   Zap,
   Box,
   Fan,
+  Monitor,
+  Keyboard,
+  Boxes,
   type LucideIcon,
 } from "lucide-react";
 
@@ -66,6 +69,24 @@ export const CATEGORIES: Category[] = [
     label: "Enfriamiento",
     image: "/categorias/enfriamiento.webp",
     icon: Fan,
+  },
+  {
+    slug: "monitores",
+    label: "Monitores",
+    image: "",
+    icon: Monitor,
+  },
+  {
+    slug: "accesorios",
+    label: "Accesorios",
+    image: "",
+    icon: Keyboard,
+  },
+  {
+    slug: "kits",
+    label: "Kits",
+    image: "/categorias/kits.webp",
+    icon: Boxes,
   },
 ];
 

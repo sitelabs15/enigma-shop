@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
-import { ChevronsRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronsRight } from "lucide-react";
 import { CATEGORIES } from "@/data/categories";
 
 /* ────────────────────────────────────────────────
@@ -25,7 +25,6 @@ function CategoryCard({
 }) {
   const reduce = useReducedMotion();
   const [imgError, setImgError] = useState(false);
-  const [imgLoaded, setImgLoaded] = useState(false);
   const Icon = cat.icon;
   const hasImage = Boolean(cat.image) && !imgError;
 
@@ -63,7 +62,7 @@ function CategoryCard({
           /* lift on hover */
           reduce ? "" : "hover:-translate-y-1 active:scale-[0.98]",
           /* fixed width per breakpoint */
-          "w-24 sm:w-28 lg:w-[calc((min(1200px,100vw)-2rem)/8-0.5rem)]",
+          "w-24 sm:w-28 lg:w-auto",
         ].join(" ")}
         aria-label={cat.label}
       >
@@ -83,12 +82,10 @@ function CategoryCard({
               loading="lazy"
               decoding="async"
               draggable={false}
-              onLoad={() => setImgLoaded(true)}
               onError={() => setImgError(true)}
               className={[
                 "absolute inset-0 h-full w-full object-contain",
-                "transition-[transform,opacity] duration-300 ease-out will-change-transform",
-                imgLoaded ? "opacity-100" : "opacity-0",
+                "transition-transform duration-300 ease-out will-change-transform",
                 reduce ? "" : "group-hover:scale-[1.08]",
               ].join(" ")}
             />
@@ -117,6 +114,38 @@ export default function CategoryStrip() {
   const reduce = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const inView = useInView(sectionRef, { once: true, margin: "-60px" });
+
+  /* Flechas para desplazar el carrusel en móvil/tablet */
+  const scrollerRef = useRef<HTMLUListElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const updateScrollState = useCallback(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    updateScrollState();
+    el?.addEventListener("scroll", updateScrollState, { passive: true });
+    window.addEventListener("resize", updateScrollState);
+    return () => {
+      el?.removeEventListener("scroll", updateScrollState);
+      window.removeEventListener("resize", updateScrollState);
+    };
+  }, [updateScrollState]);
+
+  const scrollCategories = (direction: 1 | -1) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    el.scrollBy({
+      left: direction * Math.max(200, el.clientWidth * 0.75),
+      behavior: reduce ? "auto" : "smooth",
+    });
+  };
 
   const headerVariants = {
     hidden: { opacity: 0, y: reduce ? 0 : 12 },
@@ -173,14 +202,41 @@ export default function CategoryStrip() {
 
       {/* ── Cards ── */}
 
-      {/* Mobile: horizontal scroll with snap, hidden scrollbar, fade-right edge */}
+      {/* Mobile: horizontal scroll with snap, hidden scrollbar, arrows + fades */}
       <div className="relative lg:hidden">
+        {/* Left edge fade */}
+        <div
+          aria-hidden="true"
+          className={[
+            "pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[#04060D] to-transparent transition-opacity duration-200",
+            canScrollLeft ? "opacity-100" : "opacity-0",
+          ].join(" ")}
+        />
         {/* Right edge fade */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#04060D] to-transparent"
+          className={[
+            "pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#04060D] to-transparent transition-opacity duration-200",
+            canScrollRight ? "opacity-100" : "opacity-0",
+          ].join(" ")}
         />
+        <button
+          type="button"
+          aria-label="Ver categorías anteriores"
+          onClick={() => scrollCategories(-1)}
+          disabled={!canScrollLeft}
+          className={[
+            "absolute left-0 top-1/2 z-20 grid size-8 -translate-y-1/2 place-items-center rounded-full",
+            "border border-[#4A4145]/60 bg-[#0C1220]/90 text-[#F2F3F6] shadow-lg backdrop-blur",
+            "transition hover:border-[#E85A28] hover:text-[#E85A28]",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E85A28]",
+            canScrollLeft ? "opacity-100" : "pointer-events-none opacity-0",
+          ].join(" ")}
+        >
+          <ChevronLeft className="size-4" />
+        </button>
         <ul
+          ref={scrollerRef}
           className="flex snap-x snap-mandatory gap-2 overflow-x-auto pb-2 scrollbar-none"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
@@ -188,10 +244,25 @@ export default function CategoryStrip() {
             <CategoryCard key={cat.slug} cat={cat} index={i} inView={inView} />
           ))}
         </ul>
+        <button
+          type="button"
+          aria-label="Ver más categorías"
+          onClick={() => scrollCategories(1)}
+          disabled={!canScrollRight}
+          className={[
+            "absolute right-0 top-1/2 z-20 grid size-8 -translate-y-1/2 place-items-center rounded-full",
+            "border border-[#4A4145]/60 bg-[#0C1220]/90 text-[#F2F3F6] shadow-lg backdrop-blur",
+            "transition hover:border-[#E85A28] hover:text-[#E85A28]",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E85A28]",
+            canScrollRight ? "opacity-100" : "pointer-events-none opacity-0",
+          ].join(" ")}
+        >
+          <ChevronRight className="size-4" />
+        </button>
       </div>
 
       {/* Desktop / Tablet: grid */}
-      <ul className="hidden grid-cols-4 gap-2 lg:grid lg:grid-cols-8">
+      <ul className="hidden grid-cols-4 gap-2 lg:grid lg:grid-cols-6 xl:grid-cols-11">
         {CATEGORIES.map((cat, i) => (
           <CategoryCard key={cat.slug} cat={cat} index={i} inView={inView} />
         ))}
@@ -199,4 +270,3 @@ export default function CategoryStrip() {
     </section>
   );
 }
-

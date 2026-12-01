@@ -5,8 +5,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Cpu,
   HardDrive,
+  Keyboard,
   MemoryStick,
   Monitor,
+  MonitorPlay,
   Zap,
   Fan,
   Box,
@@ -96,7 +98,7 @@ const navItems: MenuItem[] = [
         {
           title: "Tarjetas de video",
           desc: "RTX 4000 · RX 7000 · stock para gaming y edición.",
-          icon: Monitor,
+          icon: MonitorPlay,
           tag: "Más vendido",
           href: "/tienda?categoria=tarjetas-de-video",
         },
@@ -130,9 +132,21 @@ const navItems: MenuItem[] = [
           icon: Fan,
           href: "/tienda?categoria=gabinetes",
         },
+        {
+          title: "Monitores",
+          desc: "Gaming de alta frecuencia, IPS, curvos y 4K.",
+          icon: Monitor,
+          href: "/tienda?categoria=monitores",
+        },
+        {
+          title: "Accesorios",
+          desc: "Mouse, teclados, bocinas, audífonos y periféricos.",
+          icon: Keyboard,
+          href: "/tienda?categoria=accesorios",
+        },
       ],
       footer: {
-        title: "86+ modelos disponibles",
+        title: "Catálogo actualizado con garantía",
         label: "Ver toda la tienda",
         icon: Box,
         href: "/tienda",
@@ -143,7 +157,7 @@ const navItems: MenuItem[] = [
     id: "arma",
     label: "Arma tu PC",
     hasDropdown: false,
-    href: "#configurador",
+    href: "/#configurador",
   },
   {
     id: "servicios",
@@ -158,34 +172,40 @@ const navItems: MenuItem[] = [
           desc: "Ensamble + Windows + pruebas de estrés. Desde $899.",
           icon: Box,
           tag: "Popular",
-          href: "#servicios",
+          href: "/#servicios",
         },
         {
           title: "Mantenimiento",
           desc: "Limpieza profunda y pasta térmica. Mismo día.",
           icon: Fan,
-          href: "#servicios",
+          href: "/#servicios",
         },
         {
           title: "Reparación",
           desc: "Diagnóstico gratis. Presupuesto antes de reparar.",
           icon: Wrench,
-          href: "#servicios",
+          href: "/#servicios",
         },
       ],
       footer: {
         title: "Entrega con garantía por escrito",
         label: "Agendar servicio",
         icon: CalendarCheck,
-        href: "#servicios",
+        href: "/#servicios",
       },
     },
+  },
+  {
+    id: "nosotros",
+    label: "Nosotros",
+    hasDropdown: false,
+    href: "/nosotros",
   },
   {
     id: "faq",
     label: "Preguntas",
     hasDropdown: false,
-    href: "#faq",
+    href: "/#faq",
   },
   {
     id: "contacto",
@@ -202,9 +222,10 @@ const navItems: MenuItem[] = [
    Search shortcuts
    ───────────────────────────────────────────── */
 const searchSections = [
-  { label: "Arma tu PC", desc: "Configurador por uso y presupuesto", href: "#configurador" },
-  { label: "Servicio técnico", desc: "Armado, mantenimiento, reparación y upgrades", href: "#servicios" },
-  { label: "Preguntas frecuentes", desc: "Envíos, garantías y facturación", href: "#faq" },
+  { label: "Nosotros", desc: "Quiénes somos, valores y cobertura en México", href: "/nosotros" },
+  { label: "Arma tu PC", desc: "Configurador por uso y presupuesto", href: "/#configurador" },
+  { label: "Servicio técnico", desc: "Armado, mantenimiento, reparación y upgrades", href: "/#servicios" },
+  { label: "Preguntas frecuentes", desc: "Envíos, garantías y facturación", href: "/#faq" },
   { label: "Contacto por WhatsApp", desc: "Asesoría sin compromiso", href: whatsappUrl() },
 ];
 
@@ -244,13 +265,14 @@ export function MorphingIslandNavbar() {
 
   const goTo = (href: string) => {
     setSearchOpen(false);
-    if (href.startsWith("#")) {
-      const target = document.querySelector(href);
+    if (href.startsWith("#") || href.startsWith("/#")) {
+      const hash = href.startsWith("/#") ? href.slice(1) : href;
+      const target = window.location.pathname === "/" ? document.querySelector(hash) : null;
       if (target) {
         target.scrollIntoView({ behavior: "smooth", block: "start" });
-        window.history.replaceState(null, "", href);
+        window.history.replaceState(null, "", hash);
       } else {
-        window.location.assign(`/${href}`);
+        window.location.assign(`/${hash}`);
       }
     } else if (href.startsWith("/")) {
       window.location.assign(href);
@@ -320,12 +342,12 @@ export function MorphingIslandNavbar() {
           {/* ── Island nav bar ── */}
           <nav
             className={cn(
-              "glass flex w-full items-center justify-between gap-2 rounded-full border border-border px-4 transition-all duration-300",
+              "glass flex w-full items-center justify-between gap-2 rounded-full border border-border px-3 transition-all duration-300 sm:px-4",
               scrolled ? "py-2 shadow-glow-blue" : "py-3",
             )}
           >
             {/* Logo */}
-            <a href="/" aria-label="Enigma Shop inicio" className="shrink-0">
+            <a href="/" aria-label="Enigma Shop inicio" className="min-w-0 shrink">
               <Logo />
             </a>
 
@@ -345,7 +367,7 @@ export function MorphingIslandNavbar() {
                       }}
                       onClick={() => {
                         if (!item.hasDropdown && item.href) {
-                          window.location.href = item.href;
+                          goTo(item.href);
                         } else if (item.hasDropdown) {
                           setActiveTab((current) => (current === item.id ? null : item.id));
                         }
@@ -422,7 +444,9 @@ export function MorphingIslandNavbar() {
                 )}
               </button>
               <button
-                aria-label="Menú móvil"
+                aria-label={mobile ? "Cerrar menú" : "Abrir menú"}
+                aria-expanded={mobile}
+                aria-controls="mobile-menu"
                 onClick={() => setMobile((m) => !m)}
                 className="rounded-full p-2.5 md:hidden"
               >
@@ -430,6 +454,55 @@ export function MorphingIslandNavbar() {
               </button>
             </div>
           </nav>
+
+          {/* ── Mobile menu (anchored under the pill) ── */}
+          {mobile && (
+            <div
+              id="mobile-menu"
+              className="absolute inset-x-0 top-[calc(100%+8px)] z-50 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card/95 p-3 shadow-[0_24px_50px_-12px_rgba(0,0,0,0.6)] backdrop-blur-xl md:hidden"
+            >
+              <button
+                onClick={() => {
+                  setMobile(false);
+                  setSearchOpen(true);
+                }}
+                className="mb-1 flex w-full items-center gap-2 rounded-xl px-4 py-3 text-left text-muted-foreground hover:bg-navy/60"
+              >
+                <Search className="size-4" /> Buscar
+              </button>
+              <button
+                onClick={() => {
+                  setMobile(false);
+                  setAccountOpen(true);
+                }}
+                className="flex w-full items-center gap-2 rounded-xl px-4 py-3 text-left text-foreground hover:bg-navy/60"
+              >
+                <User className="size-4" /> {account ?? "Mi cuenta"}
+              </button>
+              {navItems.map((l) => (
+                <a
+                  key={l.id}
+                  href={
+                    l.href ??
+                    (l.id === "productos" ? "/tienda" : l.id === "servicios" ? "/#servicios" : "/")
+                  }
+                  onClick={() => setMobile(false)}
+                  className="block rounded-xl px-4 py-3 text-foreground hover:bg-navy/60"
+                >
+                  {l.label}
+                </a>
+              ))}
+              <a
+                href={whatsappUrl()}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => setMobile(false)}
+                className={cn(btn.primary, "mt-2 flex w-full justify-center")}
+              >
+                <MessageCircle className="size-4" /> WhatsApp
+              </a>
+            </div>
+          )}
 
           {/* ── Morphing dropdown panel ── */}
           <AnimatePresence>
@@ -525,49 +598,6 @@ export function MorphingIslandNavbar() {
           </AnimatePresence>
         </div>
       </header>
-
-      {/* ── Mobile menu ── */}
-      {mobile && (
-        <div className="glass fixed inset-x-3 top-20 z-40 rounded-2xl border border-border p-3 md:hidden">
-          <button
-            onClick={() => {
-              setMobile(false);
-              setSearchOpen(true);
-            }}
-            className="mb-1 flex w-full items-center gap-2 rounded-xl px-4 py-3 text-left text-muted-foreground hover:bg-navy/60"
-          >
-            <Search className="size-4" /> Buscar
-          </button>
-          <button
-            onClick={() => {
-              setMobile(false);
-              setAccountOpen(true);
-            }}
-            className="flex w-full items-center gap-2 rounded-xl px-4 py-3 text-left text-foreground hover:bg-navy/60"
-          >
-            <User className="size-4" /> {account ?? "Mi cuenta"}
-          </button>
-          {navItems.map((l) => (
-            <a
-              key={l.id}
-              href={l.href ?? (l.id === "productos" ? "/tienda" : l.id === "servicios" ? "#servicios" : "#")}
-              onClick={() => setMobile(false)}
-              className="block rounded-xl px-4 py-3 text-foreground hover:bg-navy/60"
-            >
-              {l.label}
-            </a>
-          ))}
-          <a
-            href={whatsappUrl()}
-            target="_blank"
-            rel="noreferrer"
-            onClick={() => setMobile(false)}
-            className={cn(btn.primary, "mt-2 flex w-full justify-center")}
-          >
-            <MessageCircle className="size-4" /> WhatsApp
-          </a>
-        </div>
-      )}
 
       {/* ── Search dialog ── */}
       <CommandDialog open={searchOpen} onOpenChange={setSearchOpen}>
