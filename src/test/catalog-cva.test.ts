@@ -8,23 +8,26 @@ afterEach(() => {
 });
 
 describe("Catalog categories & CVA segmentation", () => {
-  it("includes Monitores and Accesorios in CATEGORIES and CATEGORY_CVA_MAP", () => {
+  it("includes Periféricos, Sonido and Accesorios in CATEGORIES and CATEGORY_CVA_MAP", () => {
     const slugs = CATEGORIES.map((c) => c.slug);
-    expect(slugs).toContain("monitores");
-    expect(slugs).toContain("accesorios");
+    expect(slugs).toEqual(
+      expect.arrayContaining(["monitores", "perifericos", "sonido", "accesorios"]),
+    );
 
     expect(CATEGORY_CVA_MAP["monitores"]?.grupo).toBe("MONITORES");
-    const accGroups = CATEGORY_CVA_MAP["accesorios"]?.queries?.map((q) => q.grupo);
-    expect(accGroups).toEqual(
-      expect.arrayContaining([
-        "MOUSE",
-        "TECLADOS",
-        "TECLADO Y MOUSE",
-        "BOCINAS",
-        "AUDIFONOS Y MICRO",
-        "ACCESORIOS",
-      ]),
-    );
+    expect(CATEGORY_CVA_MAP["perifericos"]?.queries?.map((q) => q.grupo)).toEqual([
+      "MOUSE",
+      "TECLADOS",
+      "TECLADO Y MOUSE",
+    ]);
+    expect(CATEGORY_CVA_MAP["sonido"]?.queries?.map((q) => q.grupo)).toEqual([
+      "BOCINAS",
+      "AUDIFONOS Y MICRO",
+    ]);
+    expect(CATEGORY_CVA_MAP["accesorios"]?.queries?.map((q) => q.grupo)).toEqual([
+      "%CABLE%",
+      "ACCESORIOS",
+    ]);
   });
 
   it("fetches and segments monitores from CVA XML", async () => {
@@ -55,12 +58,13 @@ describe("Catalog categories & CVA segmentation", () => {
     });
   });
 
-  it("merges and deduplicates accesorios groups from CVA XML", async () => {
+  it("merges and deduplicates perifericos/sonido groups from CVA XML", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockImplementation((url: string) => {
         const parsed = new URL(url);
-        const grupo = parsed.searchParams.get("grupo") ?? "ACCESORIOS";
+        const rawGrupo = parsed.searchParams.get("grupo") ?? "ACCESORIOS";
+        const grupo = rawGrupo === "%CABLE%" ? "CABLES" : rawGrupo;
         const xml = `<?xml version="1.0" encoding="UTF-8"?>
           <articulos>
             <item>
@@ -80,20 +84,16 @@ describe("Catalog categories & CVA segmentation", () => {
       }),
     );
 
-    const items = await fetchCvaCatalog({ categoria: "accesorios" });
-    const groups = items.map((i) => i.category);
-    expect(groups).toEqual(
-      expect.arrayContaining([
-        "MOUSE",
-        "TECLADOS",
-        "TECLADO Y MOUSE",
-        "BOCINAS",
-        "AUDIFONOS Y MICRO",
-        "ACCESORIOS",
-      ]),
-    );
+    const perifericos = await fetchCvaCatalog({ categoria: "perifericos" });
+    expect(perifericos.map((i) => i.category)).toEqual(["MOUSE", "TECLADOS", "TECLADO Y MOUSE"]);
 
-    const filtered = await fetchCvaCatalog({ categoria: "accesorios", search: "BOCINAS" });
+    const sonido = await fetchCvaCatalog({ categoria: "sonido" });
+    expect(sonido.map((i) => i.category)).toEqual(["BOCINAS", "AUDIFONOS Y MICRO"]);
+
+    const accesorios = await fetchCvaCatalog({ categoria: "accesorios" });
+    expect(accesorios.map((i) => i.category)).toEqual(["CABLES", "ACCESORIOS"]);
+
+    const filtered = await fetchCvaCatalog({ categoria: "sonido", search: "BOCINAS" });
     expect(filtered).toHaveLength(1);
     expect(filtered[0]?.category).toBe("BOCINAS");
   });

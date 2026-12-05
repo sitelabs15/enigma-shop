@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, ChevronsRight } from "lucide-react";
 import { CATEGORIES } from "@/data/categories";
+import { cn } from "@/lib/utils";
 
 /* ────────────────────────────────────────────────
    Constants
@@ -25,7 +26,6 @@ function CategoryCard({
 }) {
   const reduce = useReducedMotion();
   const [imgError, setImgError] = useState(false);
-  const Icon = cat.icon;
   const hasImage = Boolean(cat.image) && !imgError;
 
   const cardVariants = {
@@ -50,31 +50,19 @@ function CategoryCard({
     >
       <a
         href={`/tienda?categoria=${cat.slug}`}
-        className={[
+        className={cn(
           "group flex flex-col items-center rounded-xl border p-3 outline-none",
-          "bg-[#0C1220] border-[#4A4145]/40",
-          /* hover */
-          "hover:border-[#E85A28]/60 hover:shadow-[0_4px_20px_-4px_rgba(238,96,51,0.25)]",
-          /* focus */
-          "focus-visible:ring-2 focus-visible:ring-[#E85A28]",
-          /* transitions — only transform + opacity + shadow + border-color */
+          "bg-card border-border",
+          "hover:border-primary/60 hover:shadow-glow",
+          "focus-visible:ring-2 focus-visible:ring-primary",
           "transition-[transform,box-shadow,border-color] duration-300 ease-out",
-          /* lift on hover */
           reduce ? "" : "hover:-translate-y-1 active:scale-[0.98]",
-          /* fixed width per breakpoint */
           "w-24 sm:w-28 lg:w-auto",
-        ].join(" ")}
+        )}
         aria-label={cat.label}
       >
         {/* Image area — fixed aspect ratio to prevent layout shift */}
-        <div className="relative aspect-square w-full overflow-hidden">
-          {/* Fallback icon — always underneath, visible until the image loads */}
-          <div className="flex h-full w-full items-center justify-center">
-            <Icon
-              className="h-[52%] w-[52%] text-cyan/70 transition-colors duration-300 group-hover:text-[#E85A28]"
-              strokeWidth={1.4}
-            />
-          </div>
+        <div className="relative aspect-square w-full overflow-hidden rounded-md">
           {hasImage && (
             <img
               src={cat.image}
@@ -83,22 +71,27 @@ function CategoryCard({
               decoding="async"
               draggable={false}
               onError={() => setImgError(true)}
-              className={[
-                "absolute inset-0 h-full w-full object-contain",
+              className={cn(
+                "absolute inset-0 h-full w-full object-cover",
                 "transition-transform duration-300 ease-out will-change-transform",
                 reduce ? "" : "group-hover:scale-[1.08]",
-              ].join(" ")}
+              )}
             />
+          )}
+          {!hasImage && (
+            <div className="flex h-full w-full items-center justify-center bg-muted">
+              <span className="text-xs font-medium text-muted-foreground">{cat.label}</span>
+            </div>
           )}
         </div>
 
         {/* Label */}
         <span
-          className={[
+          className={cn(
             "mt-2 text-center font-sans text-[10px] font-semibold uppercase leading-tight tracking-widest",
-            "text-[#F2F3F6] transition-colors duration-300",
-            "group-hover:text-[#E85A28]",
-          ].join(" ")}
+            "text-foreground transition-colors duration-300",
+            "group-hover:text-primary",
+          )}
         >
           {cat.label}
         </span>
@@ -174,28 +167,28 @@ export default function CategoryStrip() {
         <div className="flex items-center gap-3">
           <h2
             id="cat-strip-heading"
-            className="font-display text-sm font-semibold uppercase tracking-widest text-[#F2F3F6] sm:text-base"
+            className="font-display text-sm font-semibold uppercase tracking-widest text-foreground sm:text-base"
           >
             Comprar por categoría
           </h2>
           {/* Slanted dash accent */}
           <span
             aria-hidden="true"
-            className="inline-block h-5 w-[3px] -skew-x-12 rounded-sm bg-[#E85A28]"
+            className="inline-block h-5 w-[3px] -skew-x-12 rounded-sm bg-primary"
           />
         </div>
 
         {/* Right: "Ver todas" link */}
         <a
           href="/tienda"
-          className="group flex items-center gap-1 text-xs font-medium text-[#F2F3F6]/70 transition-colors duration-200 hover:text-[#F2F3F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E85A28] sm:text-sm"
+          className="group flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-sm"
         >
           <span>Ver todas las categorías</span>
           <ChevronsRight
-            className={[
-              "h-4 w-4 text-[#E85A28] transition-transform duration-200",
+            className={cn(
+              "h-4 w-4 text-primary transition-transform duration-200",
               reduce ? "" : "group-hover:translate-x-1",
-            ].join(" ")}
+            )}
           />
         </a>
       </motion.div>
@@ -207,31 +200,31 @@ export default function CategoryStrip() {
         {/* Left edge fade */}
         <div
           aria-hidden="true"
-          className={[
-            "pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[#04060D] to-transparent transition-opacity duration-200",
+          className={cn(
+            "pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-background to-transparent transition-opacity duration-200",
             canScrollLeft ? "opacity-100" : "opacity-0",
-          ].join(" ")}
+          )}
         />
         {/* Right edge fade */}
         <div
           aria-hidden="true"
-          className={[
-            "pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#04060D] to-transparent transition-opacity duration-200",
+          className={cn(
+            "pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-background to-transparent transition-opacity duration-200",
             canScrollRight ? "opacity-100" : "opacity-0",
-          ].join(" ")}
+          )}
         />
         <button
           type="button"
           aria-label="Ver categorías anteriores"
           onClick={() => scrollCategories(-1)}
           disabled={!canScrollLeft}
-          className={[
+          className={cn(
             "absolute left-0 top-1/2 z-20 grid size-8 -translate-y-1/2 place-items-center rounded-full",
-            "border border-[#4A4145]/60 bg-[#0C1220]/90 text-[#F2F3F6] shadow-lg backdrop-blur",
-            "transition hover:border-[#E85A28] hover:text-[#E85A28]",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E85A28]",
+            "border border-border bg-card/90 text-foreground shadow-lg backdrop-blur",
+            "transition hover:border-primary hover:text-primary",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
             canScrollLeft ? "opacity-100" : "pointer-events-none opacity-0",
-          ].join(" ")}
+          )}
         >
           <ChevronLeft className="size-4" />
         </button>
@@ -249,13 +242,13 @@ export default function CategoryStrip() {
           aria-label="Ver más categorías"
           onClick={() => scrollCategories(1)}
           disabled={!canScrollRight}
-          className={[
+          className={cn(
             "absolute right-0 top-1/2 z-20 grid size-8 -translate-y-1/2 place-items-center rounded-full",
-            "border border-[#4A4145]/60 bg-[#0C1220]/90 text-[#F2F3F6] shadow-lg backdrop-blur",
-            "transition hover:border-[#E85A28] hover:text-[#E85A28]",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E85A28]",
+            "border border-border bg-card/90 text-foreground shadow-lg backdrop-blur",
+            "transition hover:border-primary hover:text-primary",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
             canScrollRight ? "opacity-100" : "pointer-events-none opacity-0",
-          ].join(" ")}
+          )}
         >
           <ChevronRight className="size-4" />
         </button>

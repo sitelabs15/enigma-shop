@@ -10,7 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
-import { Toaster } from "@/components/ui/sonner";
+import { ThemeToaster } from "@/components/ui/theme-toaster";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import { CircuitTraces } from "@/components/site/CircuitTraces";
 import appCss from "../styles.css?url";
@@ -135,7 +135,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <WhatsAppButton />
-      <Toaster position="bottom-right" theme="dark" />
+      <ThemeToaster />
     </QueryClientProvider>
   );
 }

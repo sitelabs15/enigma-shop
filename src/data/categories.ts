@@ -10,6 +10,9 @@ import {
   Monitor,
   Keyboard,
   Boxes,
+  Headphones,
+  Speaker,
+  Mouse,
   type LucideIcon,
 } from "lucide-react";
 
@@ -73,8 +76,20 @@ export const CATEGORIES: Category[] = [
   {
     slug: "monitores",
     label: "Monitores",
-    image: "",
+    image: "/categorias/monitores.webp",
     icon: Monitor,
+  },
+  {
+    slug: "perifericos",
+    label: "Periféricos",
+    image: "/categorias/perifericos.webp",
+    icon: Mouse,
+  },
+  {
+    slug: "sonido",
+    label: "Sonido",
+    image: "/categorias/sonido.webp",
+    icon: Headphones,
   },
   {
     slug: "accesorios",
@@ -89,4 +104,3 @@ export const CATEGORIES: Category[] = [
     icon: Boxes,
   },
 ];
-

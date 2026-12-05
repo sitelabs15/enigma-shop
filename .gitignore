@@ -16,9 +16,17 @@ dist-ssr
 .nitro
 *.local
 
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
 # Wrangler / Cloudflare
 .wrangler/
 .dev.vars
+
+# Supabase CLI
+supabase/.temp/
 
 # Editor directories and files
 .vscode/*

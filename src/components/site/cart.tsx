@@ -10,7 +10,7 @@ type Ctx = {
 };
 const CartCtx = createContext<Ctx | null>(null);
 
-export const FREE_SHIPPING = 2500;
+export const FREE_SHIPPING = 5000;
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
@@ -18,11 +18,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const add: Ctx["add"] = (i) =>
     setItems((prev) => {
       const ex = prev.find((p) => p.id === i.id);
-      return ex ? prev.map((p) => (p.id === i.id ? { ...p, qty: p.qty + 1 } : p)) : [...prev, { ...i, qty: 1 }];
+      return ex
+        ? prev.map((p) => (p.id === i.id ? { ...p, qty: p.qty + 1 } : p))
+        : [...prev, { ...i, qty: 1 }];
     });
   const setQty = (id: string, qty: number) =>
-    setItems((prev) => (qty <= 0 ? prev.filter((p) => p.id !== id) : prev.map((p) => (p.id === id ? { ...p, qty } : p))));
-  return <CartCtx.Provider value={{ items, add, setQty, open, setOpen }}>{children}</CartCtx.Provider>;
+    setItems((prev) =>
+      qty <= 0
+        ? prev.filter((p) => p.id !== id)
+        : prev.map((p) => (p.id === id ? { ...p, qty } : p)),
+    );
+  return (
+    <CartCtx.Provider value={{ items, add, setQty, open, setOpen }}>{children}</CartCtx.Provider>
+  );
 }
 
 export function useCart() {

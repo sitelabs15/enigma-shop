@@ -1,18 +1,48 @@
 import { useState, type MouseEvent } from "react";
 import {
-  Armchair, ArrowRight, Check, Cpu, CreditCard, Gamepad2, Headset, Keyboard, LampDesk,
-  MessageCircle, Mic, Monitor, Mouse, Palette, Printer, Radio, ShieldCheck, Briefcase,
-  SlidersHorizontal, Speaker, Truck, Video, Wrench, Fan, Zap, CalendarCheck, Search,
-  ClipboardCheck, PackageCheck, Star,
+  Armchair,
+  ArrowRight,
+  Check,
+  Cpu,
+  CreditCard,
+  Gamepad2,
+  Headset,
+  Keyboard,
+  LampDesk,
+  MessageCircle,
+  Mic,
+  Monitor,
+  Mouse,
+  Palette,
+  Printer,
+  Radio,
+  ShieldCheck,
+  Briefcase,
+  SlidersHorizontal,
+  Speaker,
+  Truck,
+  Video,
+  Wrench,
+  Fan,
+  Zap,
+  CalendarCheck,
+  Search,
+  ClipboardCheck,
+  PackageCheck,
+  Star,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Checkbox } from "@/components/ui/checkbox";
 import { btn, Counter, formatMXN, Reveal, SectionHead } from "./primitives";
 import { CircuitTraces } from "./CircuitTraces";
 import { whatsappUrl } from "@/lib/contact";
 import { cn } from "@/lib/utils";
-
 
 const trust = [
   { icon: Monitor, n: 1200, s: "+", t: "Equipos armados" },
@@ -27,18 +57,28 @@ export function TrustBar() {
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-5 py-10 md:grid-cols-4">
         {trust.map((t, i) => (
           <Reveal key={t.t} delay={i * 80} className="flex items-center gap-4">
-            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-navy text-cyan"><t.icon className="size-5" /></span>
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-navy text-cyan">
+              <t.icon className="size-5" />
+            </span>
             <div>
-              <p className="font-display text-xl font-semibold"><Counter to={t.n} suffix={t.s} /></p>
+              <p className="font-display text-xl font-semibold">
+                <Counter to={t.n} suffix={t.s} />
+              </p>
               <p className="text-sm text-muted-foreground">{t.t}</p>
             </div>
           </Reveal>
         ))}
       </div>
       <div className="mx-auto flex max-w-6xl flex-wrap justify-center gap-x-8 gap-y-2 px-5 pb-8 text-sm text-muted-foreground">
-        <span className="flex items-center gap-2"><CreditCard className="size-4 text-brand" /> Pago seguro y MSI</span>
-        <span className="flex items-center gap-2"><Headset className="size-4 text-brand" /> Soporte técnico real</span>
-        <span className="flex items-center gap-2"><Truck className="size-4 text-brand" /> Envío gratis desde {formatMXN(2500)}</span>
+        <span className="flex items-center gap-2">
+          <CreditCard className="size-4 text-brand" /> Pago seguro y MSI
+        </span>
+        <span className="flex items-center gap-2">
+          <Headset className="size-4 text-brand" /> Soporte técnico real
+        </span>
+        <span className="flex items-center gap-2">
+          <Truck className="size-4 text-brand" /> Envío gratis desde {formatMXN(5000)}
+        </span>
       </div>
     </section>
   );
@@ -48,13 +88,21 @@ function Spotlight({ children, className }: { children: React.ReactNode; classNa
   const [pos, setPos] = useState({ x: 50, y: 50 });
   const on = (e: MouseEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
-    setPos({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
+    setPos({
+      x: ((e.clientX - r.left) / r.width) * 100,
+      y: ((e.clientY - r.top) / r.height) * 100,
+    });
   };
   return (
-    <div onMouseMove={on} className={cn("card-tech group relative overflow-hidden rounded-2xl", className)}>
+    <div
+      onMouseMove={on}
+      className={cn("card-tech group relative overflow-hidden rounded-2xl", className)}
+    >
       <div
         className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{ background: `radial-gradient(320px circle at ${pos.x}% ${pos.y}%, color-mix(in oklab, var(--orange) 18%, transparent), transparent 70%)` }}
+        style={{
+          background: `radial-gradient(320px circle at ${pos.x}% ${pos.y}%, color-mix(in oklab, var(--orange) 18%, transparent), transparent 70%)`,
+        }}
       />
       <div className="relative">{children}</div>
     </div>
@@ -62,9 +110,28 @@ function Spotlight({ children, className }: { children: React.ReactNode; classNa
 }
 
 const paths = [
-  { icon: Cpu, t: "Componentes", d: "CPU, GPU, RAM y más, con stock real y compatibilidad verificada.", href: "#categorias", cta: "Ver tienda" },
-  { icon: Monitor, t: "Arma tu PC", d: "Elige el uso y tu presupuesto; nosotros validamos cada pieza.", href: "#configurador", cta: "Empezar", featured: true },
-  { icon: Wrench, t: "Servicio técnico", d: "Mantenimiento, diagnóstico gratis y reparación con seguimiento.", href: "#servicios", cta: "Agendar" },
+  {
+    icon: Cpu,
+    t: "Componentes",
+    d: "CPU, GPU, RAM y más, con stock real y compatibilidad verificada.",
+    href: "#categorias",
+    cta: "Ver tienda",
+  },
+  {
+    icon: Monitor,
+    t: "Arma tu PC",
+    d: "Elige el uso y tu presupuesto; nosotros validamos cada pieza.",
+    href: "#configurador",
+    cta: "Empezar",
+    featured: true,
+  },
+  {
+    icon: Wrench,
+    t: "Servicio técnico",
+    d: "Mantenimiento, diagnóstico gratis y reparación con seguimiento.",
+    href: "#servicios",
+    cta: "Agendar",
+  },
 ];
 
 export function Paths() {
@@ -75,11 +142,20 @@ export function Paths() {
         {paths.map((p, i) => (
           <Reveal key={p.t} delay={i * 100}>
             <Spotlight className={cn("h-full p-7", p.featured && "border-animated")}>
-              {p.featured && <span className="label-tech absolute right-0 top-0 rounded-full bg-navy px-3 py-1 text-cyan">Recomendado</span>}
-              <span className="grid size-12 place-items-center rounded-xl bg-navy text-primary"><p.icon className="size-6" /></span>
+              {p.featured && (
+                <span className="label-tech absolute right-0 top-0 rounded-full bg-navy px-3 py-1 text-cyan">
+                  Recomendado
+                </span>
+              )}
+              <span className="grid size-12 place-items-center rounded-xl bg-navy text-primary">
+                <p.icon className="size-6" />
+              </span>
               <h3 className="mt-6 text-xl font-semibold">{p.t}</h3>
               <p className="mt-2 text-muted-foreground">{p.d}</p>
-              <a href={p.href} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-foreground hover:text-primary">
+              <a
+                href={p.href}
+                className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-foreground hover:text-primary"
+              >
                 {p.cta} <ArrowRight className="size-4 transition group-hover:translate-x-1" />
               </a>
             </Spotlight>
@@ -89,7 +165,6 @@ export function Paths() {
     </section>
   );
 }
-
 
 const uses = [
   { id: "gaming", icon: Gamepad2, t: "Gaming", d: "Altos FPS en 1080p, 1440p o 4K" },
@@ -239,9 +314,7 @@ export function Configurator() {
   const allExtras = otherExtra.trim() ? [...orderedExtras, otherExtra.trim()] : orderedExtras;
 
   const usoLabel =
-    chosenUse.id === "otro" && otherUse.trim()
-      ? `Otro (${otherUse.trim()})`
-      : chosenUse.t;
+    chosenUse.id === "otro" && otherUse.trim() ? `Otro (${otherUse.trim()})` : chosenUse.t;
 
   const waLines = [
     "Hola, me gustaría cotizar una PC con las siguientes selecciones:",
@@ -252,9 +325,7 @@ export function Configurator() {
   if (budgetNote.trim()) {
     waLines.push(`• Presupuesto aproximado: ${budgetNote.trim()}`);
   }
-  waLines.push(
-    `• Extras: ${allExtras.length > 0 ? allExtras.join(", ") : "Ninguno (solo la PC)"}`,
-  );
+  waLines.push(`• Extras: ${allExtras.length > 0 ? allExtras.join(", ") : "Ninguno (solo la PC)"}`);
   waLines.push("", "¿Me pueden ayudar con la cotización?");
 
   const waMessage = waLines.join("\n");
@@ -284,7 +355,11 @@ export function Configurator() {
                 >
                   {i + 1}
                 </button>
-                <span className={cn("text-sm", i <= step ? "text-foreground" : "text-muted-foreground")}>{s}</span>
+                <span
+                  className={cn("text-sm", i <= step ? "text-foreground" : "text-muted-foreground")}
+                >
+                  {s}
+                </span>
                 {i < steps.length - 1 && <span className="mx-1 h-px w-6 bg-border" />}
               </li>
             ))}
@@ -293,7 +368,9 @@ export function Configurator() {
           {step === 0 && (
             <>
               <h2 className="text-3xl font-semibold md:text-4xl">¿Para qué usarás tu PC?</h2>
-              <p className="mt-3 text-muted-foreground">Elige una opción y te preparamos una cotización a tu medida.</p>
+              <p className="mt-3 text-muted-foreground">
+                Elige una opción y te preparamos una cotización a tu medida.
+              </p>
               <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 {uses.map((u, i) => (
                   <button
@@ -306,7 +383,9 @@ export function Configurator() {
                     aria-pressed={useIdx === i}
                     className={cn(
                       "rounded-2xl border p-5 text-left transition",
-                      useIdx === i ? "border-primary bg-background/70 shadow-glow" : "border-border bg-background/40 hover:border-brand",
+                      useIdx === i
+                        ? "border-primary bg-background/70 shadow-glow"
+                        : "border-border bg-background/40 hover:border-brand",
                     )}
                   >
                     <u.icon className={cn("size-7", useIdx === i ? "text-primary" : "text-cyan")} />
@@ -317,7 +396,10 @@ export function Configurator() {
               </div>
               {chosenUse.id === "otro" && (
                 <div className="mt-5">
-                  <label htmlFor="other-use-input" className="block text-sm font-medium text-foreground">
+                  <label
+                    htmlFor="other-use-input"
+                    className="block text-sm font-medium text-foreground"
+                  >
                     Cuéntanos para qué la necesitas (opcional)
                   </label>
                   <input
@@ -337,7 +419,9 @@ export function Configurator() {
             <>
               <h2 className="text-3xl font-semibold md:text-4xl">Elige tu presupuesto</h2>
               <p className="mt-3 text-muted-foreground">
-                Opciones para {chosenUse.id === "otro" ? "uso personalizado" : chosenUse.t.toLowerCase()} · Los precios se cotizan al momento.
+                Opciones para{" "}
+                {chosenUse.id === "otro" ? "uso personalizado" : chosenUse.t.toLowerCase()} · Los
+                precios se cotizan al momento.
               </p>
               <div className="mt-8 grid gap-3 md:grid-cols-3">
                 {options.map((b, i) => (
@@ -348,7 +432,9 @@ export function Configurator() {
                     aria-pressed={buildIdx === i}
                     className={cn(
                       "flex h-full flex-col rounded-2xl border p-5 text-left transition",
-                      buildIdx === i ? "border-primary bg-background/70 shadow-glow" : "border-border bg-background/40 hover:border-brand",
+                      buildIdx === i
+                        ? "border-primary bg-background/70 shadow-glow"
+                        : "border-border bg-background/40 hover:border-brand",
                     )}
                   >
                     <div className="flex w-full items-center justify-between gap-2">
@@ -365,12 +451,17 @@ export function Configurator() {
                         </li>
                       ))}
                     </ul>
-                    <p className="mt-auto pt-4 text-xs font-medium text-primary">Precio a cotizar · Incluye armado y pruebas</p>
+                    <p className="mt-auto pt-4 text-xs font-medium text-primary">
+                      Precio a cotizar · Incluye armado y pruebas
+                    </p>
                   </button>
                 ))}
               </div>
               <div className="mt-5">
-                <label htmlFor="budget-note-input" className="block text-sm font-medium text-foreground">
+                <label
+                  htmlFor="budget-note-input"
+                  className="block text-sm font-medium text-foreground"
+                >
                   ¿Tienes un presupuesto aproximado en mente? (opcional)
                 </label>
                 <input
@@ -391,7 +482,8 @@ export function Configurator() {
                 <div>
                   <h2 className="text-3xl font-semibold md:text-4xl">¿Necesitas algún extra?</h2>
                   <p className="mt-3 text-muted-foreground">
-                    Marca los periféricos o accesorios que quieras incluir en tu cotización (puedes continuar sin marcar ninguno).
+                    Marca los periféricos o accesorios que quieras incluir en tu cotización (puedes
+                    continuar sin marcar ninguno).
                   </p>
                 </div>
                 <span className="rounded-full border border-border bg-background/50 px-3 py-1 text-xs font-medium text-cyan">
@@ -416,14 +508,19 @@ export function Configurator() {
                         onCheckedChange={() => toggleExtra(extra.label)}
                         aria-label={extra.label}
                       />
-                      <extra.icon className={cn("size-4 shrink-0", checked ? "text-primary" : "text-cyan")} />
+                      <extra.icon
+                        className={cn("size-4 shrink-0", checked ? "text-primary" : "text-cyan")}
+                      />
                       <span className="font-medium text-foreground">{extra.label}</span>
                     </label>
                   );
                 })}
               </div>
               <div className="mt-5">
-                <label htmlFor="other-extra-input" className="block text-sm font-medium text-foreground">
+                <label
+                  htmlFor="other-extra-input"
+                  className="block text-sm font-medium text-foreground"
+                >
                   ¿Buscas algún otro accesorio? (opcional)
                 </label>
                 <input
@@ -442,7 +539,8 @@ export function Configurator() {
             <>
               <h2 className="text-3xl font-semibold md:text-4xl">Resumen de tu cotización</h2>
               <p className="mt-3 text-muted-foreground">
-                Revisa tus selecciones y envía tu mensaje directo a WhatsApp para recibir tu cotización.
+                Revisa tus selecciones y envía tu mensaje directo a WhatsApp para recibir tu
+                cotización.
               </p>
               <div className="mt-8 grid gap-4 md:grid-cols-[1.15fr_1fr]">
                 <div className="rounded-2xl border border-border bg-background/50 p-5">
@@ -455,10 +553,13 @@ export function Configurator() {
                     <div>
                       <dt className="text-xs text-muted-foreground">Configuración / Presupuesto</dt>
                       <dd className="font-medium text-foreground">
-                        {chosenBuild.name} <span className="text-muted-foreground">· {chosenBuild.desc}</span>
+                        {chosenBuild.name}{" "}
+                        <span className="text-muted-foreground">· {chosenBuild.desc}</span>
                       </dd>
                       {budgetNote.trim() && (
-                        <dd className="mt-0.5 text-xs text-cyan">Presupuesto aproximado: {budgetNote.trim()}</dd>
+                        <dd className="mt-0.5 text-xs text-cyan">
+                          Presupuesto aproximado: {budgetNote.trim()}
+                        </dd>
                       )}
                     </div>
                     <div>
@@ -491,8 +592,14 @@ export function Configurator() {
                     </p>
                   </div>
                   <div className="space-y-2.5">
-                    <a href={waHref} target="_blank" rel="noreferrer" className={cn(btn.primary, "w-full")}>
-                      <MessageCircle className="size-4" /> Enviar cotización por WhatsApp <ArrowRight className="size-4" />
+                    <a
+                      href={waHref}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={cn(btn.primary, "w-full")}
+                    >
+                      <MessageCircle className="size-4" /> Enviar cotización por WhatsApp{" "}
+                      <ArrowRight className="size-4" />
                     </a>
                     <p className="text-xs text-muted-foreground">
                       ¿Quieres cambiar algo? Vuelve a los pasos anteriores y ajusta tu selección.
@@ -505,12 +612,20 @@ export function Configurator() {
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             {step > 0 && (
-              <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} className={btn.ghost}>
+              <button
+                type="button"
+                onClick={() => setStep((s) => Math.max(0, s - 1))}
+                className={btn.ghost}
+              >
                 Atrás
               </button>
             )}
             {step < 3 && (
-              <button type="button" onClick={() => setStep((s) => Math.min(3, s + 1))} className={btn.primary}>
+              <button
+                type="button"
+                onClick={() => setStep((s) => Math.min(3, s + 1))}
+                className={btn.primary}
+              >
                 Continuar <ArrowRight className="size-4" />
               </button>
             )}
@@ -525,31 +640,74 @@ export function Configurator() {
 }
 
 const services = [
-  { icon: Monitor, t: "Armado de PC", from: 899, time: "24–48 h", items: ["Ensamble y cableado limpio", "Instalación de Windows y drivers", "Pruebas de estrés"], featured: true },
-  { icon: Fan, t: "Mantenimiento preventivo", from: 599, time: "Mismo día", items: ["Limpieza interna profunda", "Cambio de pasta térmica", "Revisión de temperaturas"] },
-  { icon: Search, t: "Reparación y diagnóstico", from: 0, time: "24–72 h", items: ["Diagnóstico gratis", "Presupuesto antes de reparar", "Garantía en la reparación"] },
-  { icon: Zap, t: "Upgrades e instalación", from: 349, time: "Mismo día", items: ["Instalación de piezas", "Migración de disco", "Optimización del sistema"] },
+  {
+    icon: Monitor,
+    t: "Armado de PC",
+    from: 899,
+    time: "24–48 h",
+    items: ["Ensamble y cableado limpio", "Instalación de Windows y drivers", "Pruebas de estrés"],
+    featured: true,
+  },
+  {
+    icon: Fan,
+    t: "Mantenimiento preventivo",
+    from: 599,
+    time: "Mismo día",
+    items: ["Limpieza interna profunda", "Cambio de pasta térmica", "Revisión de temperaturas"],
+  },
+  {
+    icon: Search,
+    t: "Reparación y diagnóstico",
+    from: 0,
+    time: "24–72 h",
+    items: ["Diagnóstico gratis", "Presupuesto antes de reparar", "Garantía en la reparación"],
+  },
+  {
+    icon: Zap,
+    t: "Upgrades e instalación",
+    from: 349,
+    time: "Mismo día",
+    items: ["Instalación de piezas", "Migración de disco", "Optimización del sistema"],
+  },
 ];
 
 export function Services() {
   return (
     <section id="servicios" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-24">
-      <SectionHead label="Servicio técnico" title="Técnicos reales, precios claros" sub="Agenda en línea y sigue el estado de tu equipo en todo momento." />
+      <SectionHead
+        label="Servicio técnico"
+        title="Técnicos reales, precios claros"
+        sub="Agenda en línea y sigue el estado de tu equipo en todo momento."
+      />
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
         {services.map((s, i) => (
           <Reveal key={s.t} delay={i * 80}>
-            <div className={cn("card-tech flex h-full flex-col rounded-2xl p-6", s.featured && "border-animated")}>
+            <div
+              className={cn(
+                "card-tech flex h-full flex-col rounded-2xl p-6",
+                s.featured && "border-animated",
+              )}
+            >
               <s.icon className="size-7 text-brand" />
               <h3 className="mt-5 text-lg font-semibold">{s.t}</h3>
-              <p className="mt-3 text-sm text-muted-foreground">{s.from === 0 ? "Diagnóstico" : "desde"}</p>
-              <p className="font-display text-2xl font-semibold">{s.from === 0 ? "Gratis" : formatMXN(s.from)}</p>
+              <p className="mt-3 text-sm text-muted-foreground">
+                {s.from === 0 ? "Diagnóstico" : "desde"}
+              </p>
+              <p className="font-display text-2xl font-semibold">
+                {s.from === 0 ? "Gratis" : formatMXN(s.from)}
+              </p>
               <p className="mt-1 text-xs text-cyan">Tiempo estimado: {s.time}</p>
               <ul className="mt-5 flex-1 space-y-2 text-sm text-muted-foreground">
                 {s.items.map((it) => (
-                  <li key={it} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-brand" /> {it}</li>
+                  <li key={it} className="flex gap-2">
+                    <Check className="mt-0.5 size-4 shrink-0 text-brand" /> {it}
+                  </li>
                 ))}
               </ul>
-              <button onClick={() => toast("Agenda en línea próximamente", { description: s.t })} className={cn(btn.ghost, "mt-6 w-full")}>
+              <button
+                onClick={() => toast("Agenda en línea próximamente", { description: s.t })}
+                className={cn(btn.ghost, "mt-6 w-full")}
+              >
                 <CalendarCheck className="size-4" /> Agendar
               </button>
             </div>
@@ -561,10 +719,26 @@ export function Services() {
 }
 
 const process = [
-  { icon: CalendarCheck, t: "Agenda", d: "Elige servicio, fecha y si traes tu equipo o lo recogemos." },
-  { icon: Search, t: "Diagnóstico gratis", d: "Revisamos tu equipo y te explicamos la falla en lenguaje claro." },
-  { icon: ClipboardCheck, t: "Apruebas el presupuesto", d: "Nada se repara sin tu autorización por WhatsApp o correo." },
-  { icon: PackageCheck, t: "Entrega con garantía", d: "Recoges tu equipo probado, limpio y con garantía por escrito." },
+  {
+    icon: CalendarCheck,
+    t: "Agenda",
+    d: "Elige servicio, fecha y si traes tu equipo o lo recogemos.",
+  },
+  {
+    icon: Search,
+    t: "Diagnóstico gratis",
+    d: "Revisamos tu equipo y te explicamos la falla en lenguaje claro.",
+  },
+  {
+    icon: ClipboardCheck,
+    t: "Apruebas el presupuesto",
+    d: "Nada se repara sin tu autorización por WhatsApp o correo.",
+  },
+  {
+    icon: PackageCheck,
+    t: "Entrega con garantía",
+    d: "Recoges tu equipo probado, limpio y con garantía por escrito.",
+  },
 ];
 
 export function Process() {
@@ -590,20 +764,46 @@ export function Process() {
 }
 
 const reviews = [
-  { n: "Luis M.", c: "CDMX", t: "Armaron mi PC gamer en dos días y todo funciona perfecto. Cableado impecable." },
-  { n: "Andrea R.", c: "Guadalajara", t: "Me explicaron qué tenía mi laptop antes de cobrar nada. Muy honestos." },
-  { n: "Jorge P.", c: "Monterrey", t: "El configurador me ayudó a no comprar piezas incompatibles. Excelente." },
+  {
+    n: "Luis M.",
+    c: "CDMX",
+    t: "Armaron mi PC gamer en dos días y todo funciona perfecto. Cableado impecable.",
+  },
+  {
+    n: "Andrea R.",
+    c: "Guadalajara",
+    t: "Me explicaron qué tenía mi laptop antes de cobrar nada. Muy honestos.",
+  },
+  {
+    n: "Jorge P.",
+    c: "Monterrey",
+    t: "El configurador me ayudó a no comprar piezas incompatibles. Excelente.",
+  },
   { n: "Sofía G.", c: "Puebla", t: "Mantenimiento rápido, mi equipo bajó 15 °C. Regreso seguro." },
-  { n: "Diego T.", c: "Querétaro", t: "Buen precio en la RTX y llegó bien empacada en menos de 3 días." },
-  { n: "Mariana L.", c: "Mérida", t: "Me armaron una PC de oficina silenciosa para el despacho. 10/10." },
+  {
+    n: "Diego T.",
+    c: "Querétaro",
+    t: "Buen precio en la RTX y llegó bien empacada en menos de 3 días.",
+  },
+  {
+    n: "Mariana L.",
+    c: "Mérida",
+    t: "Me armaron una PC de oficina silenciosa para el despacho. 10/10.",
+  },
 ];
 
 function ReviewCard({ r }: { r: (typeof reviews)[number] }) {
   return (
     <figure className="w-80 shrink-0 rounded-2xl border border-border bg-card p-5">
-      <div className="flex gap-0.5 text-primary">{Array.from({ length: 5 }).map((_, i) => <Star key={i} className="size-3.5 fill-current" />)}</div>
+      <div className="flex gap-0.5 text-primary">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Star key={i} className="size-3.5 fill-current" />
+        ))}
+      </div>
       <blockquote className="mt-3 text-sm">“{r.t}”</blockquote>
-      <figcaption className="mt-4 text-xs text-muted-foreground">{r.n} · {r.c}</figcaption>
+      <figcaption className="mt-4 text-xs text-muted-foreground">
+        {r.n} · {r.c}
+      </figcaption>
     </figure>
   );
 }
@@ -614,19 +814,42 @@ export function Testimonials() {
     <section className="py-24">
       <SectionHead label="Opiniones" title="Lo que dicen nuestros clientes" />
       <div className="group/mq space-y-4 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_10%,black_90%,transparent)]">
-        <div className="marquee flex w-max gap-4">{row.map((r, i) => <ReviewCard key={i} r={r} />)}</div>
-        <div className="marquee-reverse flex w-max gap-4">{row.reverse().map((r, i) => <ReviewCard key={i} r={r} />)}</div>
+        <div className="marquee flex w-max gap-4">
+          {row.map((r, i) => (
+            <ReviewCard key={i} r={r} />
+          ))}
+        </div>
+        <div className="marquee-reverse flex w-max gap-4">
+          {row.reverse().map((r, i) => (
+            <ReviewCard key={i} r={r} />
+          ))}
+        </div>
       </div>
     </section>
   );
 }
 
 const faqs = [
-  { q: "¿Hacen envíos a todo México?", a: "Sí, enviamos a toda la República con paquetería asegurada. El envío es gratis en compras desde $2,500 MXN." },
-  { q: "¿Qué garantía tienen los productos?", a: "Todos los componentes tienen garantía de fábrica y el armado incluye 12 meses de garantía de mano de obra." },
-  { q: "¿Cómo sé si las piezas son compatibles?", a: "El configurador valida socket, tipo de RAM, tamaño de gabinete y potencia de la fuente en tiempo real." },
-  { q: "¿Cuánto tarda una reparación?", a: "El diagnóstico es gratis y suele estar en 24 h. La reparación depende de la falla; siempre te damos un tiempo estimado." },
-  { q: "¿Emiten factura?", a: "Sí, puedes solicitar tu factura (CFDI) al pagar o después desde tu cuenta." },
+  {
+    q: "¿Hacen envíos a todo México?",
+    a: "Sí, enviamos a toda la República con paquetería asegurada. El envío es gratis en compras desde $5,000 MXN.",
+  },
+  {
+    q: "¿Qué garantía tienen los productos?",
+    a: "Todos los componentes tienen garantía de fábrica y el armado incluye 12 meses de garantía de mano de obra.",
+  },
+  {
+    q: "¿Cómo sé si las piezas son compatibles?",
+    a: "El configurador valida socket, tipo de RAM, tamaño de gabinete y potencia de la fuente en tiempo real.",
+  },
+  {
+    q: "¿Cuánto tarda una reparación?",
+    a: "El diagnóstico es gratis y suele estar en 24 h. La reparación depende de la falla; siempre te damos un tiempo estimado.",
+  },
+  {
+    q: "¿Emiten factura?",
+    a: "Sí, puedes solicitar tu factura (CFDI) al pagar o después desde tu cuenta.",
+  },
 ];
 
 export function Faq() {
@@ -636,8 +859,14 @@ export function Faq() {
       <Reveal>
         <Accordion type="single" collapsible className="space-y-3">
           {faqs.map((f, i) => (
-            <AccordionItem key={i} value={`f${i}`} className="rounded-2xl border border-border bg-card px-5 data-[state=open]:border-brand">
-              <AccordionTrigger className="text-left font-medium hover:no-underline">{f.q}</AccordionTrigger>
+            <AccordionItem
+              key={i}
+              value={`f${i}`}
+              className="rounded-2xl border border-border bg-card px-5 data-[state=open]:border-brand"
+            >
+              <AccordionTrigger className="text-left font-medium hover:no-underline">
+                {f.q}
+              </AccordionTrigger>
               <AccordionContent className="text-muted-foreground">{f.a}</AccordionContent>
             </AccordionItem>
           ))}
@@ -680,13 +909,21 @@ export function Footer() {
             height={1000}
             className="h-36 w-auto sm:h-44"
           />
-          <p className="mt-4 text-sm text-muted-foreground">Soluciones Tecnológicas &amp; Hardware. Piezas, armado y servicio técnico en México.</p>
+          <p className="mt-4 text-sm text-muted-foreground">
+            Soluciones Tecnológicas &amp; Hardware. Piezas, armado y servicio técnico en México.
+          </p>
         </div>
         {cols.map((c) => (
           <div key={c.t}>
             <p className="label-tech text-muted-foreground">{c.t}</p>
             <ul className="mt-4 space-y-2 text-sm">
-              {c.l.map((l) => <li key={l}><a href="#" className="text-foreground/80 hover:text-primary">{l}</a></li>)}
+              {c.l.map((l) => (
+                <li key={l}>
+                  <a href="#" className="text-foreground/80 hover:text-primary">
+                    {l}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
         ))}

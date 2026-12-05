@@ -43,6 +43,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Logo, btn, formatMXN } from "@/components/site/primitives";
 import { FREE_SHIPPING, useCart } from "@/components/site/cart";
 import { CATEGORIES } from "@/data/categories";
@@ -220,7 +221,7 @@ const navItems: MenuItem[] = [
 ───────────────────────────────────────────── */
 /* ─────────────────────────────────────────────
    Search shortcuts
-   ───────────────────────────────────────────── */
+───────────────────────────────────────────── */
 const searchSections = [
   { label: "Nosotros", desc: "Quiénes somos, valores y cobertura en México", href: "/nosotros" },
   { label: "Arma tu PC", desc: "Configurador por uso y presupuesto", href: "/#configurador" },
@@ -443,6 +444,7 @@ export function MorphingIslandNavbar() {
                   </span>
                 )}
               </button>
+              <ThemeToggle size="md" />
               <button
                 aria-label={mobile ? "Cerrar menú" : "Abrir menú"}
                 aria-expanded={mobile}
@@ -479,6 +481,10 @@ export function MorphingIslandNavbar() {
               >
                 <User className="size-4" /> {account ?? "Mi cuenta"}
               </button>
+              <div className="my-2 flex items-center gap-2">
+                <ThemeToggle size="md" />
+                <span className="text-sm text-muted-foreground">Tema</span>
+              </div>
               {navItems.map((l) => (
                 <a
                   key={l.id}
@@ -766,4 +772,3 @@ export function MorphingIslandNavbar() {
     </>
   );
 }
-

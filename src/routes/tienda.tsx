@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowDownNarrowWide,
   ArrowUpDown,
@@ -26,7 +26,8 @@ import { ProductDetailModal } from "@/components/site/ProductDetailModal";
 import { CATEGORIES } from "@/data/categories";
 import { whatsappUrl } from "@/lib/contact";
 import { cn } from "@/lib/utils";
-import { getCvaProductsFn, type CvaProduct } from "@/lib/cva";
+import { getCatalogFn, type AccessoryGroup, type MonitorSegment } from "@/lib/catalog";
+import type { CvaProduct } from "@/lib/cva";
 
 type PriceSort = "price-asc" | "price-desc";
 
@@ -35,42 +36,37 @@ const PAGE_SIZE = 48;
 interface SubSegment {
   id: string;
   label: string;
-  match: (p: CvaProduct) => boolean;
 }
 
 const MONITOR_SEGMENTS: SubSegment[] = [
-  { id: "todos", label: "Todos", match: () => true },
-  {
-    id: "gaming",
-    label: "Gaming (100Hz+)",
-    match: (p) => /\b(100|120|144|165|170|180|200|240|280|360)\s*HZ\b|GAMER|GAMING/i.test(p.name),
-  },
-  {
-    id: "fhd",
-    label: "Full HD",
-    match: (p) => /FULL\s*HD|\bFHD\b|1920\s*[X×]\s*1080/i.test(p.name),
-  },
-  {
-    id: "qhd4k",
-    label: "QHD / 4K",
-    match: (p) => /\bQHD\b|\bWQHD\b|\b4K\b|\bUHD\b|2560\s*[X×]\s*1440|3840\s*[X×]\s*2160/i.test(p.name),
-  },
-  {
-    id: "curvos",
-    label: "Curvos",
-    match: (p) => /CURV/i.test(p.name),
-  },
+  { id: "todos", label: "Todos" },
+  { id: "gaming", label: "Gaming (100Hz+)" },
+  { id: "fhd", label: "Full HD" },
+  { id: "qhd4k", label: "QHD / 4K" },
+  { id: "curvos", label: "Curvos" },
+];
+
+const PERIFERICOS_SEGMENTS: SubSegment[] = [
+  { id: "todos", label: "Todos" },
+  { id: "MOUSE", label: "Mouse" },
+  { id: "TECLADOS", label: "Teclados" },
+  { id: "TECLADO Y MOUSE", label: "Teclado y Mouse" },
+];
+
+const SONIDO_SEGMENTS: SubSegment[] = [
+  { id: "todos", label: "Todos" },
+  { id: "BOCINAS", label: "Bocinas" },
+  { id: "AUDIFONOS Y MICRO", label: "Audífonos y Micro" },
 ];
 
 const ACCESORIOS_SEGMENTS: SubSegment[] = [
-  { id: "todos", label: "Todos", match: () => true },
-  { id: "MOUSE", label: "Mouse", match: (p) => p.category === "MOUSE" },
-  { id: "TECLADOS", label: "Teclados", match: (p) => p.category === "TECLADOS" },
-  { id: "TECLADO Y MOUSE", label: "Teclado y Mouse", match: (p) => p.category === "TECLADO Y MOUSE" },
-  { id: "BOCINAS", label: "Bocinas", match: (p) => p.category === "BOCINAS" },
-  { id: "AUDIFONOS Y MICRO", label: "Audífonos y Micro", match: (p) => p.category === "AUDIFONOS Y MICRO" },
-  { id: "ACCESORIOS", label: "Otros accesorios", match: (p) => p.category === "ACCESORIOS" },
+  { id: "todos", label: "Todos" },
+  { id: "CABLES", label: "Cables y conectores" },
+  { id: "ACCESORIOS", label: "Otros accesorios" },
 ];
+
+/** Categorías cuyos productos se filtran por grupo de CVA. */
+const GROUPED_CATEGORIES = new Set(["perifericos", "sonido", "accesorios"]);
 
 const SORT_OPTIONS = [
   { value: undefined, label: "Destacados", icon: ArrowUpDown },
@@ -81,29 +77,39 @@ const SORT_OPTIONS = [
 export const Route = createFileRoute("/tienda")({
   validateSearch: (
     search: Record<string, unknown>,
-  ): { categoria?: string; q?: string; orden?: PriceSort } => {
+  ): { categoria?: string; q?: string; orden?: PriceSort; seg?: string } => {
     const categoria = search["categoria"];
     const q = search["q"];
     const orden = search["orden"];
+    const seg = search["seg"];
+    const qValue = typeof q === "string" ? q : typeof q === "number" ? String(q) : undefined;
     return {
       ...(typeof categoria === "string" ? { categoria } : {}),
-      ...(typeof q === "string" ? { q } : {}),
+      ...(qValue ? { q: qValue } : {}),
       ...(orden === "price-asc" || orden === "price-desc" ? { orden } : {}),
+      ...(typeof seg === "string" && seg ? { seg } : {}),
     };
   },
-  loaderDeps: ({ search: { categoria, q } }) => ({ categoria, q }),
-  loader: async ({ deps: { categoria, q } }) => {
+  loaderDeps: ({ search: { categoria, q, orden, seg } }) => ({ categoria, q, orden, seg }),
+  loader: async ({ deps: { categoria, q, orden, seg } }) => {
+    const group =
+      categoria && GROUPED_CATEGORIES.has(categoria) && seg ? (seg as AccessoryGroup) : undefined;
+    const segment = categoria === "monitores" && seg ? (seg as MonitorSegment) : undefined;
     try {
-      const products = await getCvaProductsFn({
+      const { products, total } = await getCatalogFn({
         data: {
           ...(categoria ? { categoria } : {}),
           ...(q ? { search: q } : {}),
+          ...(orden ? { sort: orden } : {}),
+          ...(group ? { group } : {}),
+          ...(segment ? { segment } : {}),
+          limit: PAGE_SIZE,
         },
       });
-      return { products };
+      return { products, total };
     } catch (e) {
       console.error("Error loading products:", e);
-      return { products: [] };
+      return { products: [], total: 0 };
     }
   },
   head: () => ({
@@ -178,6 +184,7 @@ function ProductCard({
 
   return (
     <article
+      data-product-id={product.id}
       onClick={() => onSelect(product)}
       className="card-tech group flex h-full flex-col rounded-2xl p-4 transition-all duration-300 cursor-pointer hover:border-primary/50"
     >
@@ -302,31 +309,38 @@ function ProductCard({
 }
 
 function TiendaPage() {
-  const { categoria, q, orden } = Route.useSearch();
-  const { products } = Route.useLoaderData();
+  const { categoria, q, orden, seg } = Route.useSearch();
+  const { products, total } = Route.useLoaderData();
   const navigate = useNavigate({ from: "/tienda" });
 
   const [searchTerm, setSearchTerm] = useState(q || "");
   const [selectedProduct, setSelectedProduct] = useState<CvaProduct | null>(null);
-  const [subSegment, setSubSegment] = useState("todos");
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [extra, setExtra] = useState<{
+    key: string;
+    products: CvaProduct[];
+    total: number;
+  } | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const subSegment = seg ?? "todos";
 
   const selectedCategory = CATEGORIES.find((c) => c.slug === categoria);
   const subSegments =
     categoria === "monitores"
       ? MONITOR_SEGMENTS
-      : categoria === "accesorios"
-        ? ACCESORIOS_SEGMENTS
-        : null;
+      : categoria === "perifericos"
+        ? PERIFERICOS_SEGMENTS
+        : categoria === "sonido"
+          ? SONIDO_SEGMENTS
+          : categoria === "accesorios"
+            ? ACCESORIOS_SEGMENTS
+            : null;
 
-  useEffect(() => {
-    setSubSegment("todos");
-    setVisibleCount(PAGE_SIZE);
-  }, [categoria, q, orden]);
-
-  useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
-  }, [subSegment]);
+  /**
+   * Identifica la consulta actual. Las páginas extra solo se muestran si
+   * pertenecen a esta misma consulta, evitando duplicados mientras el loader
+   * cambia de categoría, búsqueda, orden o subsegmento.
+   */
+  const queryKey = [categoria ?? "", q ?? "", orden ?? "", seg ?? ""].join("\u0001");
 
   /* Slider de categorías: flechas laterales para llegar a las que quedan ocultas */
   const pillsRef = useRef<HTMLDivElement>(null);
@@ -360,24 +374,41 @@ function TiendaPage() {
     });
   };
 
-  /* Subsegmentación + orden por precio */
-  const filteredProducts = useMemo(() => {
-    if (!subSegments || subSegment === "todos") return products;
-    const seg = subSegments.find((s) => s.id === subSegment);
-    return seg ? products.filter(seg.match) : products;
-  }, [products, subSegments, subSegment]);
+  /* Productos cargados (página inicial + "ver más"); el servidor ya filtró y ordenó */
+  const activeExtra = extra?.key === queryKey ? extra : null;
+  const allProducts = activeExtra ? [...products, ...activeExtra.products] : products;
+  const resultCount = activeExtra?.total ?? total;
 
-  const sortedProducts = useMemo(() => {
-    if (!orden) return filteredProducts;
-    return [...filteredProducts].sort((a, b) =>
-      orden === "price-asc" ? a.price - b.price : b.price - a.price,
-    );
-  }, [filteredProducts, orden]);
-
-  const visibleProducts = useMemo(
-    () => sortedProducts.slice(0, visibleCount),
-    [sortedProducts, visibleCount],
-  );
+  const loadMore = async () => {
+    if (loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const group =
+        categoria && GROUPED_CATEGORIES.has(categoria) && seg ? (seg as AccessoryGroup) : undefined;
+      const segment = categoria === "monitores" && seg ? (seg as MonitorSegment) : undefined;
+      const { products: next, total: nextTotal } = await getCatalogFn({
+        data: {
+          ...(categoria ? { categoria } : {}),
+          ...(q ? { search: q } : {}),
+          ...(orden ? { sort: orden } : {}),
+          ...(group ? { group } : {}),
+          ...(segment ? { segment } : {}),
+          offset: allProducts.length,
+          limit: PAGE_SIZE,
+        },
+      });
+      setExtra({
+        key: queryKey,
+        products: [...(activeExtra?.products ?? []), ...next],
+        total: nextTotal,
+      });
+    } catch (e) {
+      console.error("Error loading more products:", e);
+      toast.error("No se pudieron cargar más productos");
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -554,13 +585,22 @@ function TiendaPage() {
         {/* Subsegmentación para Monitores / Accesorios */}
         {subSegments && (
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            {subSegments.map((seg) => {
-              const active = subSegment === seg.id;
+            {subSegments.map((sub) => {
+              const active = subSegment === sub.id;
               return (
                 <button
-                  key={seg.id}
+                  key={sub.id}
                   type="button"
-                  onClick={() => setSubSegment(seg.id)}
+                  onClick={() =>
+                    navigate({
+                      search: {
+                        ...(categoria ? { categoria } : {}),
+                        ...(q ? { q } : {}),
+                        ...(orden ? { orden } : {}),
+                        ...(sub.id !== "todos" ? { seg: sub.id } : {}),
+                      },
+                    })
+                  }
                   className={cn(
                     "rounded-full px-3.5 py-1.5 text-[11px] font-medium transition-colors",
                     active
@@ -568,7 +608,7 @@ function TiendaPage() {
                       : "border border-border bg-card/40 text-muted-foreground hover:bg-card hover:text-foreground",
                   )}
                 >
-                  {seg.label}
+                  {sub.label}
                 </button>
               );
             })}
@@ -578,7 +618,7 @@ function TiendaPage() {
         {/* Resultados + orden por precio */}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-muted-foreground">
-            {sortedProducts.length} {sortedProducts.length === 1 ? "producto" : "productos"}
+            {resultCount} {resultCount === 1 ? "producto" : "productos"}
           </p>
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
@@ -613,7 +653,7 @@ function TiendaPage() {
 
         {/* Cuadrícula de Productos */}
         <div className="mt-6">
-          {sortedProducts.length === 0 ? (
+          {allProducts.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-3xl border border-border bg-card/40 px-6 py-16 text-center">
               <Cpu className="size-12 text-muted-foreground/40" />
               <h2 className="mt-4 font-display text-lg font-semibold">
@@ -640,21 +680,22 @@ function TiendaPage() {
           ) : (
             <>
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                {visibleProducts.map((p) => (
+                {allProducts.map((p) => (
                   <ProductCard key={p.id} product={p} onSelect={setSelectedProduct} />
                 ))}
               </div>
-              {visibleCount < sortedProducts.length && (
+              {allProducts.length < resultCount && (
                 <div className="mt-10 flex flex-col items-center gap-2">
                   <p className="text-xs text-muted-foreground">
-                    Mostrando {visibleProducts.length} de {sortedProducts.length} productos
+                    Mostrando {allProducts.length} de {resultCount} productos
                   </p>
                   <button
                     type="button"
-                    onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+                    onClick={loadMore}
+                    disabled={loadingMore}
                     className={btn.ghost}
                   >
-                    Ver más productos
+                    {loadingMore ? "Cargando…" : "Ver más productos"}
                   </button>
                 </div>
               )}

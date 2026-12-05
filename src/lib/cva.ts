@@ -1,4 +1,3 @@
-import { createServerFn } from "@tanstack/react-start";
 import { XMLParser } from "fast-xml-parser";
 
 export interface CvaProduct {
@@ -46,16 +45,17 @@ export const CATEGORY_CVA_MAP: Record<string, CvaCategoryConfig> = {
   gabinetes: { grupo: "%GABINETES%", label: "Gabinetes" },
   enfriamiento: { grupo: "%VENTILADORES%", label: "Enfriamiento" },
   monitores: { grupo: "MONITORES", label: "Monitores" },
+  perifericos: {
+    label: "Periféricos",
+    queries: [{ grupo: "MOUSE" }, { grupo: "TECLADOS" }, { grupo: "TECLADO Y MOUSE" }],
+  },
+  sonido: {
+    label: "Sonido",
+    queries: [{ grupo: "BOCINAS" }, { grupo: "AUDIFONOS Y MICRO" }],
+  },
   accesorios: {
     label: "Accesorios",
-    queries: [
-      { grupo: "MOUSE" },
-      { grupo: "TECLADOS" },
-      { grupo: "TECLADO Y MOUSE" },
-      { grupo: "BOCINAS" },
-      { grupo: "AUDIFONOS Y MICRO" },
-      { grupo: "ACCESORIOS" },
-    ],
+    queries: [{ grupo: "%CABLE%" }, { grupo: "ACCESORIOS" }],
   },
 };
 
@@ -288,10 +288,3 @@ export async function fetchCvaCatalog(params: {
     return categoryConfig ? filterBySearch(fallback, params.search) : fallback;
   }
 }
-
-// Server Function de TanStack Start
-export const getCvaProductsFn = createServerFn({ method: "GET" })
-  .validator((data: { categoria?: string | undefined; search?: string | undefined } | undefined) => data || {})
-  .handler(async ({ data }) => {
-    return await fetchCvaCatalog(data);
-  });

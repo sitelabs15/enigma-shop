@@ -54,21 +54,66 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* ===== TEMA CLARO (DEFAULT) ===== */
 :root {
   --radius: 0.75rem;
-  /* Enigma Core palette */
-  --ink: oklch(0.12 0.015 265);          /* #04060D */
-  --surface-c: oklch(0.18 0.028 260);    /* #0C1220 */
-  --navy: oklch(0.29 0.09 260);          /* #0B2A5C */
-  --brand-blue: oklch(0.39 0.14 268);    /* #233B8B */
+  /* Enigma Core palette - Light theme */
+  --ink: oklch(0.12 0.015 265);           /* #04060D */
+  --surface-c: oklch(0.18 0.028 260);     /* #0C1220 */
+  --navy: oklch(0.29 0.09 260);           /* #0B2A5C */
+  --brand-blue: oklch(0.39 0.14 268);     /* #233B8B */
   --brand-blue-light: oklch(0.6 0.15 265);
-  --cyan: oklch(0.76 0.11 230);          /* #58BFEB */
-  --charcoal: oklch(0.38 0.015 340);     /* #4A4145 */
-  --slate: oklch(0.6 0.02 250);          /* #75808C */
-  --orange: oklch(0.64 0.19 38);         /* #E85A28 */
-  --orange-glow: oklch(0.67 0.19 38);    /* #EE6033 */
-  --paper: oklch(0.96 0.004 265);        /* #F2F3F6 */
+  --cyan: oklch(0.76 0.11 230);           /* #58BFEB */
+  --charcoal: oklch(0.38 0.015 340);      /* #4A4145 */
+  --slate: oklch(0.6 0.02 250);           /* #75808C */
+  --orange: oklch(0.64 0.19 38);          /* #E85A28 */
+  --orange-glow: oklch(0.67 0.19 38);     /* #EE6033 */
+  --paper: oklch(0.96 0.004 265);         /* #F2F3F6 */
 
+  /* Light theme semantic colors */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: oklch(1 0 0);                   /* white */
+  --card-foreground: var(--ink);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--ink);
+  --primary: var(--orange);
+  --primary-foreground: var(--paper);
+  --secondary: oklch(0.92 0.02 260);      /* light blue-gray */
+  --secondary-foreground: var(--ink);
+  --muted: oklch(0.94 0.01 260);
+  --muted-foreground: oklch(0.45 0.02 250);
+  --accent: var(--brand-blue);
+  --accent-foreground: var(--paper);
+  --destructive: oklch(0.6 0.22 25);
+  --destructive-foreground: var(--paper);
+  --border: color-mix(in oklab, var(--charcoal) 20%, transparent);
+  --input: color-mix(in oklab, var(--charcoal) 30%, transparent);
+  --ring: var(--orange);
+  --chart-1: var(--orange);
+  --chart-2: var(--brand-blue);
+  --chart-3: var(--cyan);
+  --chart-4: var(--navy);
+  --chart-5: var(--slate);
+  --sidebar: oklch(0.98 0.005 265);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--orange);
+  --sidebar-primary-foreground: var(--paper);
+  --sidebar-accent: oklch(0.92 0.02 260);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--orange);
+
+  --glow-orange: 0 10px 40px -10px color-mix(in oklab, var(--orange-glow) 40%, transparent);
+  --glow-blue: 0 10px 40px -12px color-mix(in oklab, var(--brand-blue-light) 35%, transparent);
+  --gradient-hero:
+    radial-gradient(60% 50% at 80% 30%, color-mix(in oklab, var(--orange) 15%, transparent), transparent 70%),
+    radial-gradient(50% 60% at 15% 70%, color-mix(in oklab, var(--brand-blue) 25%, transparent), transparent 70%);
+  --gradient-cta: linear-gradient(120deg, var(--navy), color-mix(in oklab, var(--brand-blue) 80%, var(--ink)));
+}
+
+/* ===== TEMA OSCURO (cuando .dark está presente) ===== */
+.dark {
   --background: var(--ink);
   --foreground: var(--paper);
   --card: var(--surface-c);
@@ -123,6 +168,7 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
   h1, h2, h3 { font-family: var(--font-display); letter-spacing: 0.01em; }
   :focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
@@ -145,9 +191,10 @@
 @utility shadow-glow { box-shadow: var(--glow-orange); }
 @utility shadow-glow-blue { box-shadow: var(--glow-blue); }
 @utility glass {
-  background: color-mix(in oklab, var(--surface-c) 70%, transparent);
+  background: color-mix(in oklab, var(--card) 80%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
 }
 @utility text-gradient {
   background: linear-gradient(90deg, var(--orange-glow), oklch(0.8 0.14 60));
@@ -156,7 +203,7 @@
   color: transparent;
 }
 @utility card-tech {
-  background: var(--surface-c);
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   transition: transform 0.35s cubic-bezier(.2,.8,.2,1), box-shadow 0.35s, border-color 0.35s;

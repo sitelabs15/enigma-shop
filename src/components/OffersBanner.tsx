@@ -50,9 +50,9 @@ export const OFFER_SLIDES: OfferSlide[] = [
   {
     id: "envio-gratis",
     href: "#categorias",
-    alt: "Envío gratis en compras desde $2,500",
+    alt: "Envío gratis en compras desde $5,000",
     eyebrow: "Envíos a todo México",
-    title: "Envío gratis en compras desde $2,500",
+    title: "Envío gratis en compras desde $5,000",
     subtitle: "Pago seguro, meses sin intereses y garantía en todas las piezas.",
     cta: "Comprar ahora",
   },
@@ -189,9 +189,7 @@ export default function OffersBanner({
                       decoding="async"
                       draggable={false}
                       className="h-full w-full object-cover"
-                      onError={() =>
-                        setImgErrors((prev) => ({ ...prev, [s.id]: true }))
-                      }
+                      onError={() => setImgErrors((prev) => ({ ...prev, [s.id]: true }))}
                     />
                   ) : (
                     <BrandSlide slide={s} index={i} show={isActive} />
@@ -226,7 +224,11 @@ export default function OffersBanner({
       </motion.div>
 
       {/* Puntos */}
-      <div className="mt-4 flex items-center justify-center gap-2" role="tablist" aria-label="Seleccionar oferta">
+      <div
+        className="mt-4 flex items-center justify-center gap-2"
+        role="tablist"
+        aria-label="Seleccionar oferta"
+      >
         {slides.map((s, i) => (
           <button
             key={s.id}
@@ -277,7 +279,9 @@ function BrandSlide({ slide, index, show }: { slide: OfferSlide; index: number; 
 
   return (
     <div className="relative h-full w-full bg-[#04060D]">
-      <div className={`absolute -left-1/4 -top-1/2 h-[140%] w-[70%] rounded-full bg-gradient-to-br ${glow} to-transparent blur-3xl`} />
+      <div
+        className={`absolute -left-1/4 -top-1/2 h-[140%] w-[70%] rounded-full bg-gradient-to-br ${glow} to-transparent blur-3xl`}
+      />
       <div className="absolute -bottom-1/2 -right-1/4 h-[140%] w-[60%] rounded-full bg-gradient-to-tl from-[#EE6033]/40 to-transparent blur-3xl" />
       <div
         className="absolute inset-0 opacity-[0.07]"
@@ -322,4 +326,3 @@ function BrandSlide({ slide, index, show }: { slide: OfferSlide; index: number; 
     </div>
   );
 }
-
