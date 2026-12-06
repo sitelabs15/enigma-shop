@@ -1,11 +1,12 @@
-# Supabase — catálogo
+# Supabase — catálogo, cuentas y panel
 
 ## Estado
 
-- Tablas creadas: `categories`, `products`, `settings`, `payment_methods` y vista `products_public`.
-- Catálogo sincronizado: **3,295 productos** de CVA en 10 categorías.
+- Tablas creadas: `categories`, `products`, `settings`, `payment_methods`, `roles`, `profiles` y vistas `products_public`, `admin_catalog_stats`.
+- Catálogo sincronizado: **3,952 productos** de CVA en 12 categorías.
 - La tienda (`/tienda`) lee de `products_public`; si Supabase falla, cae a CVA en vivo.
 - `categories` incluye también `kits` (productos manuales, todavía sin artículos).
+- Cuentas con Supabase Auth y RBAC: panel en `/admin`, cuentas en `/cuenta`.
 
 ## 1. Configurar variables locales
 
@@ -50,7 +51,52 @@ npx supabase db push --remote "postgresql://postgres.<ref>:<PASSWORD>@aws-0-us-w
 Usa el **Session pooler** (IPv4); la conexión directa `db.<ref>.supabase.co`
 es solo IPv6. Las migraciones son idempotentes.
 
-## 5. Producción
+## 5. Cuentas, roles y panel
+
+Cualquier persona puede registrarse en `/registro` (rol inicial `cliente`). El
+personal entra por `/entrar` y el panel vive en `/admin`.
+
+### Promover al dueño
+
+Después de crear tu cuenta, ejecuta esto **una vez** en el SQL Editor de
+Supabase (Dashboard → SQL Editor):
+
+```sql
+update public.profiles
+set role_id = 'owner'
+where email = 'tu@correo.com';
+```
+
+El trigger de seguridad permite cambios desde el SQL Editor porque no hay
+usuario autenticado; desde la app nadie puede autoascenderse.
+
+### Roles incluidos
+
+| Rol       | Nivel | Puede hacer                                       |
+| --------- | ----- | ------------------------------------------------- |
+| `owner`   | 100   | Todo (`*`). No se asigna desde el panel.          |
+| `admin`   | 80    | Catálogo, pedidos, clientes, usuarios y reportes. |
+| `editor`  | 60    | Catálogo: productos, precios, stock y destacados. |
+| `soporte` | 40    | Pedidos y atención a clientes.                    |
+| `cliente` | 10    | Tienda y su cuenta. Sin acceso al panel.          |
+
+Reglas: solo puedes modificar cuentas de nivel inferior al tuyo; no puedes
+cambiar tu propio rol ni desactivarte; el rol `owner` no se asigna desde el
+panel. Todo se refuerza con RLS y un trigger en la base, no solo en la UI.
+
+### Configuración de Auth
+
+En Supabase → Authentication → URL Configuration:
+
+- **Site URL**: el dominio de producción (por ejemplo `https://enigmashop.mx`).
+- **Redirect URLs**: agrega `https://tu-dominio/entrar?confirmado=1` y
+  `http://localhost:3000/entrar?confirmado=1` para desarrollo.
+
+Si dejas activada la confirmación de correo, el registro enviará un enlace de
+confirmación. Para probar rápido en local puedes desactivarla en
+Authentication → Providers → Email.
+
+## 6. Producción
 
 El build de Vite incrusta las variables `VITE_*` en el worker. Para que el
 deploy use Supabase, configura en Lovable (o donde se haga el build) :
@@ -61,7 +107,7 @@ deploy use Supabase, configura en Lovable (o donde se haga el build) :
 Son claves públicas (publishable), seguras de exponer. Si faltan, la tienda
 sigue funcionando con el fallback a CVA.
 
-## Notas
+## 7. Notas
 
 - `products_public` expone precio y stock efectivos, pero **no** el costo del
   proveedor (`raw_price`) ni los campos internos del sync.

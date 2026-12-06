@@ -27,14 +27,7 @@ import {
   CalendarCheck,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { DialogTitle } from "@/components/ui/dialog";
 import {
   CommandDialog,
   CommandEmpty,
@@ -49,7 +42,6 @@ import { FREE_SHIPPING, useCart } from "@/components/site/cart";
 import { CATEGORIES } from "@/data/categories";
 import { whatsappUrl } from "@/lib/contact";
 import { cn } from "@/lib/utils";
-import { toast } from "sonner";
 import { useEffect } from "react";
 
 /* ─────────────────────────────────────────────
@@ -225,7 +217,11 @@ const navItems: MenuItem[] = [
 const searchSections = [
   { label: "Nosotros", desc: "Quiénes somos, valores y cobertura en México", href: "/nosotros" },
   { label: "Arma tu PC", desc: "Configurador por uso y presupuesto", href: "/#configurador" },
-  { label: "Servicio técnico", desc: "Armado, mantenimiento, reparación y upgrades", href: "/#servicios" },
+  {
+    label: "Servicio técnico",
+    desc: "Armado, mantenimiento, reparación y upgrades",
+    href: "/#servicios",
+  },
   { label: "Preguntas frecuentes", desc: "Envíos, garantías y facturación", href: "/#faq" },
   { label: "Contacto por WhatsApp", desc: "Asesoría sin compromiso", href: whatsappUrl() },
 ];
@@ -236,10 +232,6 @@ export function MorphingIslandNavbar() {
   const [mobile, setMobile] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
-  const [account, setAccount] = useState<string | null>(null);
-  const [accountEmail, setAccountEmail] = useState("");
-  const [accountPassword, setAccountPassword] = useState("");
   const closeTimer = useRef<number | null>(null);
   const { items, open, setOpen, setQty } = useCart();
 
@@ -281,29 +273,6 @@ export function MorphingIslandNavbar() {
       window.open(href, "_blank", "noreferrer");
     }
   };
-
-  const submitAccount = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const email = accountEmail.trim();
-    if (!email) return;
-    window.localStorage.setItem("enigma-account", email);
-    setAccount(email);
-    setAccountOpen(false);
-    setAccountEmail("");
-    setAccountPassword("");
-    toast.success("Sesión iniciada", { description: email });
-  };
-
-  const signOut = () => {
-    window.localStorage.removeItem("enigma-account");
-    setAccount(null);
-    setAccountOpen(false);
-  };
-
-  useEffect(() => {
-    const stored = window.localStorage.getItem("enigma-account");
-    if (stored) setAccount(stored);
-  }, []);
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 40);
@@ -419,19 +388,13 @@ export function MorphingIslandNavbar() {
               >
                 <Search className="size-5" />
               </button>
-              <button
-                aria-label={account ? `Cuenta de ${account}` : "Cuenta"}
-                onClick={() => setAccountOpen(true)}
+              <a
+                href="/cuenta"
+                aria-label="Cuenta"
                 className="hidden rounded-full p-2.5 text-muted-foreground hover:text-foreground sm:block"
               >
-                {account ? (
-                  <span className="grid size-5 place-items-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
-                    {account.charAt(0).toUpperCase()}
-                  </span>
-                ) : (
-                  <User className="size-5" />
-                )}
-              </button>
+                <User className="size-5" />
+              </a>
               <button
                 aria-label="Carrito"
                 onClick={() => setOpen(true)}
@@ -472,15 +435,13 @@ export function MorphingIslandNavbar() {
               >
                 <Search className="size-4" /> Buscar
               </button>
-              <button
-                onClick={() => {
-                  setMobile(false);
-                  setAccountOpen(true);
-                }}
+              <a
+                href="/cuenta"
+                onClick={() => setMobile(false)}
                 className="flex w-full items-center gap-2 rounded-xl px-4 py-3 text-left text-foreground hover:bg-navy/60"
               >
-                <User className="size-4" /> {account ?? "Mi cuenta"}
-              </button>
+                <User className="size-4" /> Mi cuenta
+              </a>
               <div className="my-2 flex items-center gap-2">
                 <ThemeToggle size="md" />
                 <span className="text-sm text-muted-foreground">Tema</span>
@@ -524,9 +485,7 @@ export function MorphingIslandNavbar() {
                 <motion.div
                   layout
                   transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                  className={cn(
-                    activeItem.id === "productos" ? "w-[520px]" : "w-[370px]",
-                  )}
+                  className={cn(activeItem.id === "productos" ? "w-[520px]" : "w-[370px]")}
                 >
                   {/* Header */}
                   <div className="p-4 pb-2">
@@ -545,9 +504,7 @@ export function MorphingIslandNavbar() {
                     <div
                       className={cn(
                         "mt-2 gap-1",
-                        activeItem.id === "productos"
-                          ? "grid grid-cols-2"
-                          : "space-y-1",
+                        activeItem.id === "productos" ? "grid grid-cols-2" : "space-y-1",
                       )}
                     >
                       {activeItem.content.items.map((subItem) => {
@@ -625,7 +582,11 @@ export function MorphingIslandNavbar() {
           </CommandGroup>
           <CommandGroup heading="Secciones">
             {searchSections.map((s) => (
-              <CommandItem key={s.label} value={`${s.label} ${s.desc}`} onSelect={() => goTo(s.href)}>
+              <CommandItem
+                key={s.label}
+                value={`${s.label} ${s.desc}`}
+                onSelect={() => goTo(s.href)}
+              >
                 <ArrowRight className="mr-2 text-brand" />
                 <div className="flex flex-col">
                   <span>{s.label}</span>
@@ -636,65 +597,6 @@ export function MorphingIslandNavbar() {
           </CommandGroup>
         </CommandList>
       </CommandDialog>
-
-      {/* ── Account dialog ── */}
-      <Dialog open={accountOpen} onOpenChange={setAccountOpen}>
-        <DialogContent className="border-border bg-card sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="font-display text-lg">
-              {account ? "Tu cuenta" : "Inicia sesión"}
-            </DialogTitle>
-            <DialogDescription>
-              {account
-                ? `Sesión iniciada como ${account}.`
-                : "Accede para guardar tus datos y dar seguimiento a tus pedidos."}
-            </DialogDescription>
-          </DialogHeader>
-          {account ? (
-            <div className="space-y-4">
-              <div className="rounded-xl border border-border bg-background/50 p-4 text-sm">
-                <p className="font-medium">{account}</p>
-                <p className="mt-1 text-muted-foreground">Datos guardados en este dispositivo.</p>
-              </div>
-              <button onClick={signOut} className={cn(btn.ghost, "w-full")}>
-                Cerrar sesión
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={submitAccount} className="space-y-4">
-              <label className="block space-y-1.5 text-sm">
-                <span className="font-medium">Correo</span>
-                <Input
-                  type="email"
-                  required
-                  autoComplete="email"
-                  value={accountEmail}
-                  onChange={(e) => setAccountEmail(e.target.value)}
-                  placeholder="tu@correo.com"
-                />
-              </label>
-              <label className="block space-y-1.5 text-sm">
-                <span className="font-medium">Contraseña</span>
-                <Input
-                  type="password"
-                  required
-                  minLength={6}
-                  autoComplete="current-password"
-                  value={accountPassword}
-                  onChange={(e) => setAccountPassword(e.target.value)}
-                  placeholder="••••••••"
-                />
-              </label>
-              <button type="submit" className={cn(btn.primary, "w-full")}>
-                Entrar
-              </button>
-              <p className="text-center text-xs text-muted-foreground">
-                Demo: la sesión se guarda solo en este navegador.
-              </p>
-            </form>
-          )}
-        </DialogContent>
-      </Dialog>
 
       {/* ── Cart sheet ── */}
       <Sheet open={open} onOpenChange={setOpen}>
@@ -715,8 +617,7 @@ export function MorphingIslandNavbar() {
               <div className="rounded-xl border border-border bg-background/50 p-3 text-sm">
                 {left > 0 ? (
                   <p>
-                    Te faltan <b className="text-primary">{formatMXN(left)}</b> para envío
-                    gratis
+                    Te faltan <b className="text-primary">{formatMXN(left)}</b> para envío gratis
                   </p>
                 ) : (
                   <p className="text-cyan">¡Tienes envío gratis!</p>

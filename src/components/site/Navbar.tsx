@@ -59,12 +59,13 @@ export function Navbar() {
             >
               <Search className="size-5" />
             </button>
-            <button
+            <a
+              href="/cuenta"
               aria-label="Cuenta"
               className="hidden rounded-full p-2.5 text-muted-foreground hover:text-foreground sm:block"
             >
               <User className="size-5" />
-            </button>
+            </a>
             <button
               aria-label="Carrito"
               onClick={() => setOpen(true)}
