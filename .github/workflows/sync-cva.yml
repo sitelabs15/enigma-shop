@@ -22,6 +22,20 @@ jobs:
       - name: Instalar dependencias
         run: npm ci --ignore-scripts
 
+      - name: Revisar secretos
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          missing=""
+          [ -n "$SUPABASE_URL" ] || missing="$missing SUPABASE_URL"
+          [ -n "$SUPABASE_SECRET_KEY" ] || missing="$missing SUPABASE_SECRET_KEY"
+          if [ -n "$missing" ]; then
+            echo "::error::Faltan secrets:$missing. Agrégalos en Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+          echo "Secretos presentes: URL=${SUPABASE_URL%/}, key=${#SUPABASE_SECRET_KEY} caracteres."
+
       - name: Sincronizar catálogo
         run: node scripts/sync-cva.mjs
         env:

@@ -104,8 +104,13 @@ deploy use Supabase, configura en Lovable (o donde se haga el build) :
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_ANON_KEY`
 
-Son claves públicas (publishable), seguras de exponer. Si faltan, la tienda
-sigue funcionando con el fallback a CVA.
+Son claves públicas (publishable), seguras de exponer.
+
+`src/lib/supabase-config.ts` incluye los valores públicos del proyecto como
+respaldo, así que el sitio publicado no se rompe si el hosting olvida esas
+variables. Aun así, se recomienda configurarlas para poder rotar la clave sin
+tocar código. Si faltan y tampoco hay respaldo, la tienda sigue funcionando con
+el fallback a CVA, pero `/entrar`, `/registro` y `/cuenta` no.
 
 ## 7. Notas
 
