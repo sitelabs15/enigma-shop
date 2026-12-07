@@ -1,5 +1,7 @@
 import { XMLParser } from "fast-xml-parser";
 
+import { resolveCategorySlug } from "./catalog-rules";
+
 export interface CvaProduct {
   id: string;
   sku: string;
@@ -36,26 +38,51 @@ export interface CvaCategoryConfig {
 
 // Mapeo de categorías locales a parámetros de CVA
 export const CATEGORY_CVA_MAP: Record<string, CvaCategoryConfig> = {
-  procesadores: { grupo: "%PROCESADORES%", label: "Procesadores" },
-  "tarjetas-de-video": { grupo: "%VIDEO%", label: "Tarjetas de video" },
-  "tarjetas-madre": { grupo: "%TARJETA MADRE%", label: "Tarjetas madre" },
-  "memoria-ram": { grupo: "%MEMORIAS%", label: "Memoria RAM" },
-  almacenamiento: { grupo: "%DISCOS DUROS%", label: "Almacenamiento" },
-  "fuentes-de-poder": { grupo: "%ENERGIA%", desc: "FUENTE", label: "Fuentes de poder" },
-  gabinetes: { grupo: "%GABINETES%", label: "Gabinetes" },
-  enfriamiento: { grupo: "%VENTILADORES%", label: "Enfriamiento" },
+  procesadores: { grupo: "PROCESADORES", label: "Procesadores" },
+  "tarjetas-de-video": {
+    label: "Tarjetas de video",
+    queries: [
+      { grupo: "VIDEO" },
+      { grupo: "VIDEOPROYECTOR" },
+      { grupo: "VIDEOGRABADORES" },
+      { grupo: "VIDEOCONFERENCIA" },
+      { grupo: "ACCESO VIDEOCONFERENCIA" },
+    ],
+  },
+  "tarjetas-madre": { grupo: "TARJETA MADRE", label: "Tarjetas madre" },
+  "memoria-ram": { grupo: "MEMORIAS", label: "Memoria RAM" },
+  almacenamiento: { grupo: "DISCOS DUROS", label: "Almacenamiento" },
+  "fuentes-de-poder": { grupo: "ENERGIA", desc: "FUENTE", label: "Fuentes de poder" },
+  gabinetes: { grupo: "GABINETES", label: "Gabinetes" },
+  enfriamiento: { grupo: "VENTILADORES", label: "Enfriamiento" },
   monitores: { grupo: "MONITORES", label: "Monitores" },
   perifericos: {
     label: "Periféricos",
-    queries: [{ grupo: "MOUSE" }, { grupo: "TECLADOS" }, { grupo: "TECLADO Y MOUSE" }],
+    queries: [
+      { grupo: "MOUSE" },
+      { grupo: "TECLADOS" },
+      { grupo: "TECLADO Y MOUSE" },
+      { grupo: "CONECTORES" },
+    ],
   },
   sonido: {
     label: "Sonido",
-    queries: [{ grupo: "BOCINAS" }, { grupo: "AUDIFONOS Y MICRO" }],
+    queries: [
+      { grupo: "BOCINAS" },
+      { grupo: "AUDIFONOS Y MICRO" },
+      { grupo: "AUDIFONOS" },
+      { grupo: "MICROFONOS" },
+    ],
   },
   accesorios: {
     label: "Accesorios",
-    queries: [{ grupo: "%CABLE%" }, { grupo: "ACCESORIOS" }],
+    queries: [
+      { grupo: "CABLES" },
+      { grupo: "ACCESORIOS" },
+      {
+        grupo: "SOPORTES Y BASES P/TV/ PROYECTORES/DVD/CONSOLAS/BOCINAS/PANTALLAS/MONOTORES",
+      },
+    ],
   },
 };
 
@@ -134,13 +161,34 @@ function parseCvaItems(xmlText: string, categorySlug: string): CvaProduct[] {
     const rawSku = String(item.codigo_fabricante || item.clave || "").trim();
     const cleanSku = rawSku.includes(",") ? rawSku.split(",")[0]!.trim() : rawSku;
 
+    const brand = String(item.marca || "Enigma").trim();
+    const group = String(item.grupo || "Componentes").trim();
+
+    // Aplica exclusiones (marcas, vigilancia, redes) y recategorizaciones
+    // (proyectores→monitores, videoconferencia→accesorios, USB/SD→almacenamiento).
+    const finalCategorySlug = resolveCategorySlug(categorySlug, group, cleanName, brand);
+    if (!finalCategorySlug) {
+      continue;
+    }
+
+    const finalCategory =
+      finalCategorySlug === "monitores"
+        ? "MONITORES"
+        : finalCategorySlug === "accesorios"
+          ? group.toUpperCase().includes("SOPORTE")
+            ? group
+            : "ACCESORIOS"
+          : finalCategorySlug === "almacenamiento"
+            ? "DISCOS DUROS"
+            : group;
+
     products.push({
       id: String(item.clave || Math.random().toString(36).substring(7)),
       sku: cleanSku,
       name: cleanName,
-      brand: String(item.marca || "Enigma").trim(),
-      category: String(item.grupo || "Componentes").trim(),
-      categorySlug,
+      brand,
+      category: finalCategory,
+      categorySlug: finalCategorySlug,
       price: finalPrice,
       originalPrice,
       currency: "MXN",

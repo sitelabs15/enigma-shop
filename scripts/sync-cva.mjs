@@ -25,25 +25,120 @@ const BATCH_SIZE = 250;
 
 /** Mismo mapeo que src/lib/cva.ts (mantener en sincronía). */
 const CATEGORY_QUERIES = [
-  { slug: "procesadores", queries: [{ grupo: "%PROCESADORES%" }] },
-  { slug: "tarjetas-de-video", queries: [{ grupo: "%VIDEO%" }] },
-  { slug: "tarjetas-madre", queries: [{ grupo: "%TARJETA MADRE%" }] },
-  { slug: "memoria-ram", queries: [{ grupo: "%MEMORIAS%" }] },
-  { slug: "almacenamiento", queries: [{ grupo: "%DISCOS DUROS%" }] },
-  { slug: "fuentes-de-poder", queries: [{ grupo: "%ENERGIA%", desc: "FUENTE" }] },
-  { slug: "gabinetes", queries: [{ grupo: "%GABINETES%" }] },
-  { slug: "enfriamiento", queries: [{ grupo: "%VENTILADORES%" }] },
+  { slug: "procesadores", queries: [{ grupo: "PROCESADORES" }] },
+  {
+    // Se consultan todos los grupos de video y luego se recategorizan:
+    // VIDEO→GPU, VIDEOPROYECTOR→monitores, VIDEOCONFERENCIA→accesorios,
+    // VIDEOGRABADORES (DVR/NVR)→se descarta.
+    slug: "tarjetas-de-video",
+    queries: [
+      { grupo: "VIDEO" },
+      { grupo: "VIDEOPROYECTOR" },
+      { grupo: "VIDEOGRABADORES" },
+      { grupo: "VIDEOCONFERENCIA" },
+      { grupo: "ACCESO VIDEOCONFERENCIA" },
+    ],
+  },
+  { slug: "tarjetas-madre", queries: [{ grupo: "TARJETA MADRE" }] },
+  { slug: "memoria-ram", queries: [{ grupo: "MEMORIAS" }] },
+  { slug: "almacenamiento", queries: [{ grupo: "DISCOS DUROS" }] },
+  { slug: "fuentes-de-poder", queries: [{ grupo: "ENERGIA", desc: "FUENTE" }] },
+  { slug: "gabinetes", queries: [{ grupo: "GABINETES" }] },
+  { slug: "enfriamiento", queries: [{ grupo: "VENTILADORES" }] },
   { slug: "monitores", queries: [{ grupo: "MONITORES" }] },
   {
     slug: "perifericos",
-    queries: [{ grupo: "MOUSE" }, { grupo: "TECLADOS" }, { grupo: "TECLADO Y MOUSE" }],
+    queries: [
+      { grupo: "MOUSE" },
+      { grupo: "TECLADOS" },
+      { grupo: "TECLADO Y MOUSE" },
+      { grupo: "CONECTORES" },
+    ],
   },
   {
     slug: "sonido",
-    queries: [{ grupo: "BOCINAS" }, { grupo: "AUDIFONOS Y MICRO" }],
+    queries: [
+      { grupo: "BOCINAS" },
+      { grupo: "AUDIFONOS Y MICRO" },
+      { grupo: "AUDIFONOS" },
+      { grupo: "MICROFONOS" },
+    ],
   },
-  { slug: "accesorios", queries: [{ grupo: "%CABLE%" }, { grupo: "ACCESORIOS" }] },
+  {
+    slug: "accesorios",
+    queries: [
+      { grupo: "CABLES" },
+      { grupo: "ACCESORIOS" },
+      {
+        grupo: "SOPORTES Y BASES P/TV/ PROYECTORES/DVD/CONSOLAS/BOCINAS/PANTALLAS/MONOTORES",
+      },
+    ],
+  },
 ];
+
+// ────────────────────────────────────────────────
+// Reglas de exclusión y recategorización
+// (duplicadas de src/lib/catalog-rules.ts porque este script es .mjs)
+// ────────────────────────────────────────────────
+const EXCLUDED_BRANDS = [
+  "HEWLETT PACKARD ENTERPRISE",
+  "HPE",
+  "SYNOLOGY",
+  "INTELLINET",
+  "INTELINET",
+];
+
+const RE = {
+  excludedBrand: /HEWLETT PACKARD ENTERPRISE|HPE|SYNOLOGY|INTELLINET|INTELINET/i,
+  watch: /\bDVR\b|\bNVR\b|CCTV|VIDEOVIGILANCIA|VIDEO\s*VIGILANCIA|CAMARA\s+DE\s+SEGURIDAD/i,
+  videograbador: /VIDEOGRABADOR/i,
+  network:
+    /\bRJ45\b|\bCOPLE\b|CABLE\s+DE\s+RED|PATCH\s*CORD|CABLE\s+PATCH|\bUTP\b|S\/?FTP|\bCAT\s*[5-8]\b|ETHERNET|TRANSCEIVER|\bQSFP\b|\bSFP\b|\bDAC\b|\bSWITCH\b|\bROUTER\b|ACCESS?\s*POINT|ADAPTADOR\s+DE\s+RED|\bPOE\b|\bANTENA\b|\bKVM\b|STACKING/i,
+  projector: /PROYECTOR|PROJECTOR|PANTALLA|SCREEN/i,
+  videoconf: /WEBCAM|VIDEO\s*CONFERENCIA|VIDEOCONFERENCIA|CAMARA\s+(DE\s+)?VIDEO/i,
+  usbStorage: /\bUSB\b|PENDRIVE|MEMORIA\s+USB|MICRO\s*SD|\bSD\b|TARJETA\s+SD|FLASH/i,
+  mount: /SOPORTE|STAND|BRAZO|MONTAJE/i,
+};
+
+function isExcludedBrand(brand) {
+  return RE.excludedBrand.test(String(brand ?? ""));
+}
+
+/**
+ * Devuelve la categoría final o null si el producto debe descartarse.
+ * @param {string} categorySlug
+ * @param {string|null|undefined} group
+ * @param {string} name
+ * @param {string|null|undefined} brand
+ */
+function resolveCategorySlug(categorySlug, group, name, brand) {
+  if (isExcludedBrand(brand)) return null;
+  if (RE.watch.test(name) || RE.videograbador.test(String(group ?? ""))) return null;
+
+  const g = String(group ?? "").toUpperCase();
+
+  if (categorySlug === "tarjetas-de-video") {
+    if (RE.projector.test(name) || g.includes("PROYECTOR")) return "monitores";
+    if (RE.videoconf.test(name) || g.includes("VIDEOCONFERENCIA")) return "accesorios";
+    if (g.includes("VIDEOGRABADOR")) return null;
+    if (g === "VIDEO" || /TARJETA\s+DE\s+VIDEO/i.test(name)) return "tarjetas-de-video";
+    return null;
+  }
+
+  if (categorySlug === "memoria-ram" && RE.usbStorage.test(name)) {
+    return "almacenamiento";
+  }
+
+  if (categorySlug === "sonido") {
+    if (g.includes("SOPORTE") || RE.mount.test(name)) return "accesorios";
+  }
+
+  if (categorySlug === "accesorios" && RE.network.test(name)) {
+    return null;
+  }
+
+  return categorySlug;
+}
 
 const xmlParser = new XMLParser({
   ignoreAttributes: true,
@@ -130,15 +225,22 @@ function parseItems(xmlText, categorySlug) {
     const clave = cleanText(item.clave);
     if (!clave) continue;
 
+    const name = cleanText(item.descripcion);
+    const brand = cleanText(item.marca) || "Enigma";
+    const group = cleanText(item.grupo) || null;
+
+    const resolvedSlug = resolveCategorySlug(categorySlug, group, name, brand);
+    if (!resolvedSlug) continue;
+
     products.push({
       source: "cva",
       product_type: "simple",
       cva_id: clave,
       sku: sku || null,
-      name: cleanText(item.descripcion),
-      brand: cleanText(item.marca) || "Enigma",
-      cva_group: cleanText(item.grupo) || null,
-      category_slug: categorySlug,
+      name,
+      brand,
+      cva_group: group,
+      category_slug: resolvedSlug,
       raw_price: providerPrice,
       currency: currencyRaw || "MXN",
       fx_rate: fxRate,

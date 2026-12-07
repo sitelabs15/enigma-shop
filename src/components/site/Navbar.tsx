@@ -38,7 +38,7 @@ export function Navbar() {
           )}
         >
           <a href="/" aria-label="Enigma Shop inicio">
-            <Logo />
+            <Logo compact={scrolled} />
           </a>
           <ul className="hidden items-center gap-1 md:flex">
             {links.map((l) => (

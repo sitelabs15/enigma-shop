@@ -16,6 +16,8 @@ import {
   ShoppingCart,
   Truck,
   X,
+  Filter,
+  ChevronDown,
 } from "lucide-react";
 import { toast } from "sonner";
 import { CartProvider, useCart } from "@/components/site/cart";
@@ -26,7 +28,40 @@ import { ProductDetailModal } from "@/components/site/ProductDetailModal";
 import { CATEGORIES } from "@/data/categories";
 import { whatsappUrl } from "@/lib/contact";
 import { cn } from "@/lib/utils";
-import { getCatalogFn, type AccessoryGroup, type MonitorSegment } from "@/lib/catalog";
+import {
+  getCatalogFn,
+  type AccessoryGroup,
+  type MonitorSegment,
+  type PerifericosGroup,
+  type SonidoGroup,
+  type GpuBrand,
+  type CpuSocket,
+  type MoboSocket,
+  type MoboBrand,
+  type PsuCertification,
+  type PsuWattRange,
+  type PsuModularType,
+  type StorageType,
+  type RamType,
+  type PerifericosEstilo,
+  GPU_BRANDS,
+  CPU_SOCKETS,
+  MOBO_SOCKETS,
+  MOBO_BRANDS,
+  PSU_CERTIFICATIONS,
+  PSU_WATT_RANGES,
+  PSU_MODULAR_TYPES,
+  STORAGE_TYPES,
+  RAM_TYPES,
+  PERIFERICOS_GROUPS,
+  SONIDO_GROUPS,
+  ACCESSORY_GROUPS,
+  GABINETE_BRANDS,
+  STORAGE_BRANDS,
+  RAM_BRANDS,
+  PERIFERICOS_BRANDS,
+  PERIFERICOS_ESTILOS,
+} from "@/lib/catalog";
 import type { CvaProduct } from "@/lib/cva";
 
 type PriceSort = "price-asc" | "price-desc";
@@ -51,18 +86,21 @@ const PERIFERICOS_SEGMENTS: SubSegment[] = [
   { id: "MOUSE", label: "Mouse" },
   { id: "TECLADOS", label: "Teclados" },
   { id: "TECLADO Y MOUSE", label: "Teclado y Mouse" },
+  { id: "CONECTORES", label: "Conectores" },
 ];
 
 const SONIDO_SEGMENTS: SubSegment[] = [
   { id: "todos", label: "Todos" },
+  { id: "AUDIFONOS", label: "Audífonos" },
+  { id: "AUDIFONOS Y MICRO", label: "Audífonos c/ Micro" },
   { id: "BOCINAS", label: "Bocinas" },
-  { id: "AUDIFONOS Y MICRO", label: "Audífonos y Micro" },
+  { id: "MICROFONOS", label: "Micrófonos" },
 ];
 
 const ACCESORIOS_SEGMENTS: SubSegment[] = [
   { id: "todos", label: "Todos" },
-  { id: "CABLES", label: "Cables y conectores" },
-  { id: "ACCESORIOS", label: "Otros accesorios" },
+  { id: "ACCESORIOS", label: "Accesorios" },
+  { id: "SOPORTES", label: "Soportes" },
 ];
 
 /** Categorías cuyos productos se filtran por grupo de CVA. */
@@ -77,24 +115,120 @@ const SORT_OPTIONS = [
 export const Route = createFileRoute("/tienda")({
   validateSearch: (
     search: Record<string, unknown>,
-  ): { categoria?: string; q?: string; orden?: PriceSort; seg?: string } => {
+  ): {
+    categoria?: string;
+    q?: string;
+    orden?: PriceSort;
+    seg?: string;
+    gpuBrand?: string;
+    cpuSocket?: string;
+    moboSocket?: string;
+    moboBrand?: string;
+    psuCertification?: string;
+    psuWattRange?: string;
+    psuModular?: string;
+    storageType?: string;
+    ramType?: string;
+    brand?: string;
+    estilo?: string;
+  } => {
     const categoria = search["categoria"];
     const q = search["q"];
     const orden = search["orden"];
     const seg = search["seg"];
+    const gpuBrand = search["gpuBrand"];
+    const cpuSocket = search["cpuSocket"];
+    const moboSocket = search["moboSocket"];
+    const moboBrand = search["moboBrand"];
+    const psuCertification = search["psuCertification"];
+    const psuWattRange = search["psuWattRange"];
+    const psuModular = search["psuModular"];
+    const storageType = search["storageType"];
+    const ramType = search["ramType"];
+    const brand = search["brand"];
+    const estilo = search["estilo"];
     const qValue = typeof q === "string" ? q : typeof q === "number" ? String(q) : undefined;
     return {
       ...(typeof categoria === "string" ? { categoria } : {}),
       ...(qValue ? { q: qValue } : {}),
       ...(orden === "price-asc" || orden === "price-desc" ? { orden } : {}),
       ...(typeof seg === "string" && seg ? { seg } : {}),
+      ...(typeof gpuBrand === "string" && gpuBrand ? { gpuBrand } : {}),
+      ...(typeof cpuSocket === "string" && cpuSocket ? { cpuSocket } : {}),
+      ...(typeof moboSocket === "string" && moboSocket ? { moboSocket } : {}),
+      ...(typeof moboBrand === "string" && moboBrand ? { moboBrand } : {}),
+      ...(typeof psuCertification === "string" && psuCertification ? { psuCertification } : {}),
+      ...(typeof psuWattRange === "string" && psuWattRange ? { psuWattRange } : {}),
+      ...(typeof psuModular === "string" && psuModular ? { psuModular } : {}),
+      ...(typeof storageType === "string" && storageType ? { storageType } : {}),
+      ...(typeof ramType === "string" && ramType ? { ramType } : {}),
+      ...(typeof brand === "string" && brand ? { brand } : {}),
+      ...(typeof estilo === "string" && estilo ? { estilo } : {}),
     };
   },
-  loaderDeps: ({ search: { categoria, q, orden, seg } }) => ({ categoria, q, orden, seg }),
-  loader: async ({ deps: { categoria, q, orden, seg } }) => {
+  loaderDeps: ({
+    search: {
+      categoria,
+      q,
+      orden,
+      seg,
+      gpuBrand,
+      cpuSocket,
+      moboSocket,
+      moboBrand,
+      psuCertification,
+      psuWattRange,
+      psuModular,
+      storageType,
+      ramType,
+      brand,
+      estilo,
+    },
+  }) => ({
+    categoria,
+    q,
+    orden,
+    seg,
+    gpuBrand,
+    cpuSocket,
+    moboSocket,
+    moboBrand,
+    psuCertification,
+    psuWattRange,
+    psuModular,
+    storageType,
+    ramType,
+    brand,
+    estilo,
+  }),
+  loader: async ({
+    deps: {
+      categoria,
+      q,
+      orden,
+      seg,
+      gpuBrand,
+      cpuSocket,
+      moboSocket,
+      moboBrand,
+      psuCertification,
+      psuWattRange,
+      psuModular,
+      storageType,
+      ramType,
+      brand,
+      estilo,
+    },
+  }) => {
+    const hasSegment = Boolean(seg) && seg !== "todos";
     const group =
-      categoria && GROUPED_CATEGORIES.has(categoria) && seg ? (seg as AccessoryGroup) : undefined;
-    const segment = categoria === "monitores" && seg ? (seg as MonitorSegment) : undefined;
+      categoria && GROUPED_CATEGORIES.has(categoria) && hasSegment
+        ? (seg as AccessoryGroup)
+        : undefined;
+    const perifericosGroup =
+      categoria === "perifericos" && hasSegment ? (seg as PerifericosGroup) : undefined;
+    const sonidoGroup = categoria === "sonido" && hasSegment ? (seg as SonidoGroup) : undefined;
+    const segment = categoria === "monitores" && hasSegment ? (seg as MonitorSegment) : undefined;
     try {
       const { products, total } = await getCatalogFn({
         data: {
@@ -102,7 +236,20 @@ export const Route = createFileRoute("/tienda")({
           ...(q ? { search: q } : {}),
           ...(orden ? { sort: orden } : {}),
           ...(group ? { group } : {}),
+          ...(perifericosGroup ? { perifericosGroup } : {}),
+          ...(sonidoGroup ? { sonidoGroup } : {}),
           ...(segment ? { segment } : {}),
+          ...(gpuBrand ? { gpuBrand: gpuBrand as GpuBrand } : {}),
+          ...(cpuSocket ? { cpuSocket: cpuSocket as CpuSocket } : {}),
+          ...(moboSocket ? { moboSocket: moboSocket as MoboSocket } : {}),
+          ...(moboBrand ? { moboBrand: moboBrand as MoboBrand } : {}),
+          ...(psuCertification ? { psuCertification: psuCertification as PsuCertification } : {}),
+          ...(psuWattRange ? { psuWattRange: psuWattRange as PsuWattRange } : {}),
+          ...(psuModular ? { psuModular: psuModular as PsuModularType } : {}),
+          ...(storageType ? { storageType: storageType as StorageType } : {}),
+          ...(ramType ? { ramType: ramType as RamType } : {}),
+          ...(brand ? { brand } : {}),
+          ...(estilo ? { estilo: estilo as PerifericosEstilo } : {}),
           limit: PAGE_SIZE,
         },
       });
@@ -308,8 +455,110 @@ function ProductCard({
   );
 }
 
+// Componente de filtro desplegable
+function FilterDropdown<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  placeholder = "Todos",
+  clearLabel = "Todos",
+}: {
+  label: string;
+  options: readonly T[];
+  value?: T | undefined;
+  onChange: (val: T | undefined) => void;
+  placeholder?: string;
+  clearLabel?: string;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (ref.current && !ref.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const displayValue = value ? options.find((o) => o === value) : placeholder;
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setIsOpen(!isOpen)}
+        className={cn(
+          "flex items-center gap-2 rounded-full border border-border bg-card/80 px-4 py-2 text-xs font-medium transition-colors hover:border-primary hover:text-primary",
+          value ? "text-foreground" : "text-muted-foreground",
+        )}
+        aria-expanded={isOpen}
+        aria-haspopup="listbox"
+      >
+        <Filter className="size-3.5" />
+        <span>{displayValue}</span>
+        <ChevronDown className={cn("size-3.5 transition-transform", isOpen && "rotate-180")} />
+      </button>
+
+      {isOpen && (
+        <div className="absolute top-full left-0 mt-1 z-50 min-w-[180px] max-h-60 overflow-auto rounded-xl border border-border bg-card shadow-lg ring-1 ring-black/5">
+          <button
+            type="button"
+            onClick={() => onChange(undefined)}
+            className={cn(
+              "w-full px-4 py-2 text-left text-xs transition-colors",
+              !value
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:bg-accent hover:text-foreground",
+            )}
+          >
+            {clearLabel}
+          </button>
+          {options.map((opt) => (
+            <button
+              key={opt}
+              type="button"
+              onClick={() => {
+                onChange(opt);
+                setIsOpen(false);
+              }}
+              className={cn(
+                "w-full px-4 py-2 text-left text-xs transition-colors",
+                value === opt
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
+              )}
+            >
+              {opt}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function TiendaPage() {
-  const { categoria, q, orden, seg } = Route.useSearch();
+  const {
+    categoria,
+    q,
+    orden,
+    seg,
+    gpuBrand,
+    cpuSocket,
+    moboSocket,
+    moboBrand,
+    psuCertification,
+    psuWattRange,
+    psuModular,
+    storageType,
+    ramType,
+    brand,
+    estilo,
+  } = Route.useSearch();
   const { products, total } = Route.useLoaderData();
   const navigate = useNavigate({ from: "/tienda" });
 
@@ -340,7 +589,23 @@ function TiendaPage() {
    * pertenecen a esta misma consulta, evitando duplicados mientras el loader
    * cambia de categoría, búsqueda, orden o subsegmento.
    */
-  const queryKey = [categoria ?? "", q ?? "", orden ?? "", seg ?? ""].join("\u0001");
+  const queryKey = [
+    categoria ?? "",
+    q ?? "",
+    orden ?? "",
+    seg ?? "",
+    gpuBrand ?? "",
+    cpuSocket ?? "",
+    moboSocket ?? "",
+    moboBrand ?? "",
+    psuCertification ?? "",
+    psuWattRange ?? "",
+    psuModular ?? "",
+    storageType ?? "",
+    ramType ?? "",
+    brand ?? "",
+    estilo ?? "",
+  ].join("\u0001");
 
   /* Slider de categorías: flechas laterales para llegar a las que quedan ocultas */
   const pillsRef = useRef<HTMLDivElement>(null);
@@ -385,6 +650,9 @@ function TiendaPage() {
     try {
       const group =
         categoria && GROUPED_CATEGORIES.has(categoria) && seg ? (seg as AccessoryGroup) : undefined;
+      const perifericosGroup =
+        categoria === "perifericos" && seg ? (seg as PerifericosGroup) : undefined;
+      const sonidoGroup = categoria === "sonido" && seg ? (seg as SonidoGroup) : undefined;
       const segment = categoria === "monitores" && seg ? (seg as MonitorSegment) : undefined;
       const { products: next, total: nextTotal } = await getCatalogFn({
         data: {
@@ -392,7 +660,20 @@ function TiendaPage() {
           ...(q ? { search: q } : {}),
           ...(orden ? { sort: orden } : {}),
           ...(group ? { group } : {}),
+          ...(perifericosGroup ? { perifericosGroup } : {}),
+          ...(sonidoGroup ? { sonidoGroup } : {}),
           ...(segment ? { segment } : {}),
+          ...(gpuBrand ? { gpuBrand: gpuBrand as GpuBrand } : {}),
+          ...(cpuSocket ? { cpuSocket: cpuSocket as CpuSocket } : {}),
+          ...(moboSocket ? { moboSocket: moboSocket as MoboSocket } : {}),
+          ...(moboBrand ? { moboBrand: moboBrand as MoboBrand } : {}),
+          ...(psuCertification ? { psuCertification: psuCertification as PsuCertification } : {}),
+          ...(psuWattRange ? { psuWattRange: psuWattRange as PsuWattRange } : {}),
+          ...(psuModular ? { psuModular: psuModular as PsuModularType } : {}),
+          ...(storageType ? { storageType: storageType as StorageType } : {}),
+          ...(ramType ? { ramType: ramType as RamType } : {}),
+          ...(brand ? { brand } : {}),
+          ...(estilo ? { estilo: estilo as PerifericosEstilo } : {}),
           offset: allProducts.length,
           limit: PAGE_SIZE,
         },
@@ -429,6 +710,44 @@ function TiendaPage() {
         ...(orden ? { orden } : {}),
       },
     });
+  };
+
+  // Limpiar la búsqueda (texto y parámetro `q`) al cambiar de categoría.
+  const prevCategoria = useRef(categoria);
+  useEffect(() => {
+    if (prevCategoria.current === categoria) return;
+    prevCategoria.current = categoria;
+    setSearchTerm("");
+    if (q) {
+      navigate({
+        search: {
+          ...(categoria ? { categoria } : {}),
+          ...(orden ? { orden } : {}),
+        },
+        replace: true,
+      });
+    }
+  }, [categoria, q, orden, navigate]);
+
+  const handleFilterChange = (filterKey: string, value: string | undefined) => {
+    const newSearch: Record<string, string | undefined> = {
+      ...(categoria ? { categoria } : {}),
+      ...(value ? { [filterKey]: value } : {}),
+      ...(orden ? { orden } : {}),
+      ...(seg ? { seg } : {}),
+      ...(gpuBrand && filterKey !== "gpuBrand" ? { gpuBrand } : {}),
+      ...(cpuSocket && filterKey !== "cpuSocket" ? { cpuSocket } : {}),
+      ...(moboSocket && filterKey !== "moboSocket" ? { moboSocket } : {}),
+      ...(moboBrand && filterKey !== "moboBrand" ? { moboBrand } : {}),
+      ...(psuCertification && filterKey !== "psuCertification" ? { psuCertification } : {}),
+      ...(psuWattRange && filterKey !== "psuWattRange" ? { psuWattRange } : {}),
+      ...(psuModular && filterKey !== "psuModular" ? { psuModular } : {}),
+      ...(storageType && filterKey !== "storageType" ? { storageType } : {}),
+      ...(ramType && filterKey !== "ramType" ? { ramType } : {}),
+      ...(brand && filterKey !== "brand" ? { brand } : {}),
+      ...(estilo && filterKey !== "estilo" ? { estilo } : {}),
+    };
+    navigate({ search: newSearch });
   };
 
   return (
@@ -534,7 +853,6 @@ function TiendaPage() {
                     to="/tienda"
                     search={{
                       categoria: cat.slug,
-                      ...(q ? { q } : {}),
                       ...(orden ? { orden } : {}),
                     }}
                     className={cn(
@@ -555,14 +873,14 @@ function TiendaPage() {
             <div
               aria-hidden="true"
               className={cn(
-                "pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-[#04060D] to-transparent transition-opacity duration-200",
+                "pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-background to-transparent transition-opacity duration-200",
                 canScrollLeft ? "opacity-100" : "opacity-0",
               )}
             />
             <div
               aria-hidden="true"
               className={cn(
-                "pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-[#04060D] to-transparent transition-opacity duration-200",
+                "pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-background to-transparent transition-opacity duration-200",
                 canScrollRight ? "opacity-100" : "opacity-0",
               )}
             />
@@ -582,38 +900,178 @@ function TiendaPage() {
           </button>
         </div>
 
-        {/* Subsegmentación para Monitores / Accesorios */}
-        {subSegments && (
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            {subSegments.map((sub) => {
-              const active = subSegment === sub.id;
-              return (
-                <button
-                  key={sub.id}
-                  type="button"
-                  onClick={() =>
-                    navigate({
-                      search: {
-                        ...(categoria ? { categoria } : {}),
-                        ...(q ? { q } : {}),
-                        ...(orden ? { orden } : {}),
-                        ...(sub.id !== "todos" ? { seg: sub.id } : {}),
-                      },
-                    })
-                  }
-                  className={cn(
-                    "rounded-full px-3.5 py-1.5 text-[11px] font-medium transition-colors",
-                    active
-                      ? "border border-cyan/50 bg-navy text-cyan"
-                      : "border border-border bg-card/40 text-muted-foreground hover:bg-card hover:text-foreground",
-                  )}
-                >
-                  {sub.label}
-                </button>
-              );
-            })}
-          </div>
-        )}
+        {/* Filtros específicos por categoría */}
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          {/* Subsegmentos (Monitores, Periféricos, Sonido, Accesorios) */}
+          {subSegments && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {subSegments.map((sub) => {
+                const active = subSegment === sub.id;
+                return (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    onClick={() =>
+                      navigate({
+                        search: {
+                          ...(categoria ? { categoria } : {}),
+                          ...(orden ? { orden } : {}),
+                          ...(sub.id !== "todos" ? { seg: sub.id } : {}),
+                        },
+                      })
+                    }
+                    className={cn(
+                      "rounded-full px-3.5 py-1.5 text-[11px] font-medium transition-colors",
+                      active
+                        ? "border border-cyan/50 bg-navy text-cyan"
+                        : "border border-border bg-card/40 text-muted-foreground hover:bg-card hover:text-foreground",
+                    )}
+                  >
+                    {sub.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Filtros adicionales por categoría */}
+          {categoria === "tarjetas-de-video" && (
+            <FilterDropdown
+              label="Marca GPU"
+              options={GPU_BRANDS}
+              value={gpuBrand}
+              onChange={(v) => handleFilterChange("gpuBrand", v)}
+              placeholder="Marca GPU"
+            />
+          )}
+
+          {categoria === "procesadores" && (
+            <FilterDropdown
+              label="Socket"
+              options={CPU_SOCKETS}
+              value={cpuSocket}
+              onChange={(v) => handleFilterChange("cpuSocket", v)}
+              placeholder="Socket"
+            />
+          )}
+
+          {categoria === "tarjetas-madre" && (
+            <>
+              <FilterDropdown
+                label="Marca"
+                options={MOBO_BRANDS}
+                value={moboBrand}
+                onChange={(v) => handleFilterChange("moboBrand", v)}
+                placeholder="Marca"
+                clearLabel="Todas"
+              />
+              <FilterDropdown
+                label="Socket"
+                options={MOBO_SOCKETS}
+                value={moboSocket}
+                onChange={(v) => handleFilterChange("moboSocket", v)}
+                placeholder="Socket"
+              />
+            </>
+          )}
+
+          {categoria === "fuentes-de-poder" && (
+            <>
+              <FilterDropdown
+                label="Certificación"
+                options={PSU_CERTIFICATIONS}
+                value={psuCertification}
+                onChange={(v) => handleFilterChange("psuCertification", v)}
+                placeholder="80 Plus"
+              />
+              <FilterDropdown
+                label="Watts"
+                options={PSU_WATT_RANGES}
+                value={psuWattRange}
+                onChange={(v) => handleFilterChange("psuWattRange", v)}
+                placeholder="Watts"
+              />
+              <FilterDropdown
+                label="Modularidad"
+                options={PSU_MODULAR_TYPES}
+                value={psuModular}
+                onChange={(v) => handleFilterChange("psuModular", v)}
+                placeholder="Modular"
+              />
+            </>
+          )}
+
+          {categoria === "gabinetes" && (
+            <FilterDropdown
+              label="Marca"
+              options={GABINETE_BRANDS}
+              value={brand}
+              onChange={(v) => handleFilterChange("brand", v)}
+              placeholder="Marca"
+              clearLabel="Todas"
+            />
+          )}
+
+          {categoria === "almacenamiento" && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <FilterDropdown
+                label="Marca"
+                options={STORAGE_BRANDS}
+                value={brand}
+                onChange={(v) => handleFilterChange("brand", v)}
+                placeholder="Marca"
+                clearLabel="Todas"
+              />
+              <FilterDropdown
+                label="Tipo"
+                options={STORAGE_TYPES}
+                value={storageType}
+                onChange={(v) => handleFilterChange("storageType", v)}
+                placeholder="Tipo"
+              />
+            </div>
+          )}
+
+          {categoria === "memoria-ram" && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <FilterDropdown
+                label="Marca"
+                options={RAM_BRANDS}
+                value={brand}
+                onChange={(v) => handleFilterChange("brand", v)}
+                placeholder="Marca"
+                clearLabel="Todas"
+              />
+              <FilterDropdown
+                label="Tipo RAM"
+                options={RAM_TYPES}
+                value={ramType}
+                onChange={(v) => handleFilterChange("ramType", v)}
+                placeholder="DDR"
+              />
+            </div>
+          )}
+
+          {categoria === "perifericos" && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <FilterDropdown
+                label="Marca"
+                options={PERIFERICOS_BRANDS}
+                value={brand}
+                onChange={(v) => handleFilterChange("brand", v)}
+                placeholder="Marca"
+                clearLabel="Todas"
+              />
+              <FilterDropdown
+                label="Estilo"
+                options={PERIFERICOS_ESTILOS}
+                value={estilo}
+                onChange={(v) => handleFilterChange("estilo", v)}
+                placeholder="Estilo"
+              />
+            </div>
+          )}
+        </div>
 
         {/* Resultados + orden por precio */}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
@@ -635,6 +1093,18 @@ function TiendaPage() {
                     ...(categoria ? { categoria } : {}),
                     ...(q ? { q } : {}),
                     ...(opt.value ? { orden: opt.value } : {}),
+                    ...(seg ? { seg } : {}),
+                    ...(gpuBrand ? { gpuBrand } : {}),
+                    ...(cpuSocket ? { cpuSocket } : {}),
+                    ...(moboSocket ? { moboSocket } : {}),
+                    ...(moboBrand ? { moboBrand } : {}),
+                    ...(psuCertification ? { psuCertification } : {}),
+                    ...(psuWattRange ? { psuWattRange } : {}),
+                    ...(psuModular ? { psuModular } : {}),
+                    ...(storageType ? { storageType } : {}),
+                    ...(ramType ? { ramType } : {}),
+                    ...(brand ? { brand } : {}),
+                    ...(estilo ? { estilo } : {}),
                   }}
                   className={cn(
                     "flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-medium transition-colors",

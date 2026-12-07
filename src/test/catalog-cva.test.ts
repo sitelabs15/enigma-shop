@@ -19,14 +19,18 @@ describe("Catalog categories & CVA segmentation", () => {
       "MOUSE",
       "TECLADOS",
       "TECLADO Y MOUSE",
+      "CONECTORES",
     ]);
     expect(CATEGORY_CVA_MAP["sonido"]?.queries?.map((q) => q.grupo)).toEqual([
       "BOCINAS",
       "AUDIFONOS Y MICRO",
+      "AUDIFONOS",
+      "MICROFONOS",
     ]);
     expect(CATEGORY_CVA_MAP["accesorios"]?.queries?.map((q) => q.grupo)).toEqual([
-      "%CABLE%",
+      "CABLES",
       "ACCESORIOS",
+      "SOPORTES Y BASES P/TV/ PROYECTORES/DVD/CONSOLAS/BOCINAS/PANTALLAS/MONOTORES",
     ]);
   });
 
@@ -63,8 +67,7 @@ describe("Catalog categories & CVA segmentation", () => {
       "fetch",
       vi.fn().mockImplementation((url: string) => {
         const parsed = new URL(url);
-        const rawGrupo = parsed.searchParams.get("grupo") ?? "ACCESORIOS";
-        const grupo = rawGrupo === "%CABLE%" ? "CABLES" : rawGrupo;
+        const grupo = parsed.searchParams.get("grupo") ?? "ACCESORIOS";
         const xml = `<?xml version="1.0" encoding="UTF-8"?>
           <articulos>
             <item>
@@ -85,13 +88,27 @@ describe("Catalog categories & CVA segmentation", () => {
     );
 
     const perifericos = await fetchCvaCatalog({ categoria: "perifericos" });
-    expect(perifericos.map((i) => i.category)).toEqual(["MOUSE", "TECLADOS", "TECLADO Y MOUSE"]);
+    expect(perifericos.map((i) => i.category)).toEqual([
+      "MOUSE",
+      "TECLADOS",
+      "TECLADO Y MOUSE",
+      "CONECTORES",
+    ]);
 
     const sonido = await fetchCvaCatalog({ categoria: "sonido" });
-    expect(sonido.map((i) => i.category)).toEqual(["BOCINAS", "AUDIFONOS Y MICRO"]);
+    expect(sonido.map((i) => i.category)).toEqual([
+      "BOCINAS",
+      "AUDIFONOS Y MICRO",
+      "AUDIFONOS",
+      "MICROFONOS",
+    ]);
 
     const accesorios = await fetchCvaCatalog({ categoria: "accesorios" });
-    expect(accesorios.map((i) => i.category)).toEqual(["CABLES", "ACCESORIOS"]);
+    expect(accesorios.map((i) => i.category)).toEqual([
+      "ACCESORIOS",
+      "ACCESORIOS",
+      "SOPORTES Y BASES P/TV/ PROYECTORES/DVD/CONSOLAS/BOCINAS/PANTALLAS/MONOTORES",
+    ]);
 
     const filtered = await fetchCvaCatalog({ categoria: "sonido", search: "BOCINAS" });
     expect(filtered).toHaveLength(1);

@@ -108,17 +108,17 @@ export function ProductDetailModal({ product, onClose }: ProductDetailModalProps
   return (
     <AnimatePresence>
       <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 md:p-8">
-        {/* Backdrop con desenfoque */}
+        {/* Backdrop con desenfoque - se adapta al tema */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           onClick={onClose}
-          className="fixed inset-0 bg-black/85 backdrop-blur-md"
+          className="fixed inset-0 bg-black/85 backdrop-blur-md dark:bg-black/90"
         />
 
-        {/* Ventana Modal estilo Marketplace */}
+        {/* Ventana Modal estilo Marketplace - se adapta al tema claro/oscuro */}
         <motion.div
           role="dialog"
           aria-modal="true"
@@ -127,20 +127,20 @@ export function ProductDetailModal({ product, onClose }: ProductDetailModalProps
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
           transition={{ type: "spring", stiffness: 350, damping: 28 }}
-          className="relative z-10 flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-border bg-[#0C1220] shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] md:flex-row"
+          className="relative z-10 flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] dark:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9)] md:flex-row"
         >
           {/* Botón "X" en la esquina superior derecha */}
           <button
             type="button"
             aria-label="Cerrar detalle de producto"
             onClick={onClose}
-            className="absolute right-4 top-4 z-30 flex size-10 items-center justify-center rounded-full border border-border/80 bg-[#04060D]/80 text-foreground backdrop-blur-md transition-all duration-200 hover:scale-105 hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-primary"
+            className="absolute right-4 top-4 z-30 flex size-10 items-center justify-center rounded-full border border-border/80 bg-card/80 text-foreground backdrop-blur-md transition-all duration-200 hover:scale-105 hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-primary"
           >
             <X className="size-5" />
           </button>
 
           {/* ════════ COLUMNA IZQUIERDA: Visor de Imagen con Zoom ════════ */}
-          <div className="relative flex flex-1 flex-col items-center justify-center bg-[#04060D] p-4 sm:p-6 md:p-8">
+          <div className="relative flex flex-1 flex-col items-center justify-center bg-card/50 p-4 sm:p-6 md:p-8">
             <div className="absolute inset-0 bg-hero opacity-30 pointer-events-none" />
             <div className="absolute inset-0 bg-grid opacity-20 pointer-events-none" />
 
@@ -152,7 +152,7 @@ export function ProductDetailModal({ product, onClose }: ProductDetailModalProps
               onMouseLeave={() => setIsHoverZoom(false)}
               onClick={() => setIsZoomLocked(!isZoomLocked)}
               className={cn(
-                "relative flex aspect-square w-full max-w-[440px] items-center justify-center overflow-hidden rounded-2xl border border-border/40 bg-card/30 select-none",
+                "relative flex aspect-square w-full max-w-[440px] items-center justify-center overflow-hidden rounded-2xl border border-border/40 bg-background/60 select-none",
                 hasImage ? (isZoomed ? "cursor-zoom-out" : "cursor-zoom-in") : "cursor-default",
               )}
             >
@@ -183,7 +183,7 @@ export function ProductDetailModal({ product, onClose }: ProductDetailModalProps
                     OFERTA {product.discountPercentage ? `· ${product.discountPercentage}` : ""}
                   </span>
                 )}
-                <span className="label-tech rounded-full border border-border bg-[#0C1220]/90 px-2.5 py-1 text-[10px] text-muted-foreground backdrop-blur-sm">
+                <span className="label-tech rounded-full border border-border bg-card/90 px-2.5 py-1 text-[10px] text-muted-foreground backdrop-blur-sm">
                   {product.brand}
                 </span>
               </div>
@@ -233,7 +233,7 @@ export function ProductDetailModal({ product, onClose }: ProductDetailModalProps
           </div>
 
           {/* ════════ COLUMNA DERECHA: Ficha de Detalles y Compra ════════ */}
-          <div className="flex w-full md:w-[440px] lg:w-[480px] flex-col justify-between overflow-y-auto border-t md:border-t-0 md:border-l border-border bg-[#0C1220] p-5 sm:p-7 md:p-8 pt-14 sm:pt-14 md:pt-14">
+          <div className="flex w-full md:w-[440px] lg:w-[480px] flex-col justify-between overflow-y-auto border-t md:border-t-0 md:border-l border-border bg-card p-5 sm:p-7 md:p-8 pt-14 sm:pt-14 md:pt-14">
             <div className="space-y-4">
               {/* Categoría y disponibilidad (con margen a la derecha para no tocar la 'X') */}
               <div className="flex items-center justify-between text-xs pr-8">
@@ -402,4 +402,3 @@ export function ProductDetailModal({ product, onClose }: ProductDetailModalProps
     </AnimatePresence>
   );
 }
-

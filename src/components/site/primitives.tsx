@@ -66,7 +66,7 @@ export function SectionHead({ label, title, sub }: { label: string; title: React
   );
 }
 
-export function Logo({ className }: { className?: string }) {
+export function Logo({ className, compact = false }: { className?: string; compact?: boolean }) {
   return (
     <span className={cn("flex min-w-0 items-center gap-2 sm:gap-2.5", className)}>
       <img
@@ -76,9 +76,11 @@ export function Logo({ className }: { className?: string }) {
         height={30}
         className="h-7 w-auto shrink-0 sm:h-8"
       />
-      <span className="truncate font-display text-sm font-semibold leading-none tracking-wide text-foreground sm:text-base">
-        ENIGMA <span className="text-primary">SHOP</span>
-      </span>
+      {!compact && (
+        <span className="truncate font-display text-sm font-semibold leading-none tracking-wide text-foreground sm:text-base">
+          ENIGMA <span className="text-primary">SHOP</span>
+        </span>
+      )}
     </span>
   );
 }

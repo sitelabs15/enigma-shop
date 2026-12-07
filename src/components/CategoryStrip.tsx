@@ -57,7 +57,7 @@ function CategoryCard({
           "focus-visible:ring-2 focus-visible:ring-primary",
           "transition-[transform,box-shadow,border-color] duration-300 ease-out",
           reduce ? "" : "hover:-translate-y-1 active:scale-[0.98]",
-          "w-24 sm:w-28 lg:w-auto",
+          "w-24 sm:w-28 lg:w-auto min-w-[80px] sm:min-w-[96px] overflow-hidden",
         )}
         aria-label={cat.label}
       >
@@ -85,12 +85,13 @@ function CategoryCard({
           )}
         </div>
 
-        {/* Label */}
+        {/* Label - permite dos líneas y nunca desborda la tarjeta */}
         <span
           className={cn(
-            "mt-2 text-center font-sans text-[10px] font-semibold uppercase leading-tight tracking-widest",
+            "mt-2 w-full max-w-full px-0.5 text-center font-sans text-[9px] font-semibold uppercase leading-tight tracking-wide sm:text-[10px]",
             "text-foreground transition-colors duration-300",
             "group-hover:text-primary",
+            "line-clamp-2 break-words",
           )}
         >
           {cat.label}

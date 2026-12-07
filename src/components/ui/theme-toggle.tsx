@@ -72,8 +72,8 @@ export function ThemeToggle({ className, size = "md" }: ThemeToggleProps) {
   useEffect(() => {
     setMounted(true);
     const stored = localStorage.getItem("theme");
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const initialDark = stored ? stored === "dark" : prefersDark;
+    // Default to LIGHT theme if no preference stored
+    const initialDark = stored ? stored === "dark" : false;
     setIsDark(initialDark);
     document.documentElement.classList.toggle("dark", initialDark);
   }, []);

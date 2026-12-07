@@ -4,18 +4,12 @@ import { useEffect, useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
 
 export function ThemeToaster() {
-  const [theme, setTheme] = useState<"light" | "dark">("dark");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
     const stored = localStorage.getItem("theme");
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const initialTheme = stored
-      ? stored === "dark"
-        ? "dark"
-        : "light"
-      : prefersDark
-        ? "dark"
-        : "light";
+    // Tema claro por defecto (sin depender de prefers-color-scheme).
+    const initialTheme = stored === "dark" ? "dark" : "light";
     setTheme(initialTheme);
 
     const handler = (e: StorageEvent) => {
@@ -32,15 +26,7 @@ export function ThemeToaster() {
   useEffect(() => {
     const checkTheme = () => {
       const stored = localStorage.getItem("theme");
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      const currentTheme = stored
-        ? stored === "dark"
-          ? "dark"
-          : "light"
-        : prefersDark
-          ? "dark"
-          : "light";
-      setTheme(currentTheme);
+      setTheme(stored === "dark" ? "dark" : "light");
     };
 
     // Check on mount and periodically
