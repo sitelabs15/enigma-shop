@@ -25,6 +25,12 @@ import {
   Plus,
   MessageCircle,
   CalendarCheck,
+  CircuitBoard,
+  Boxes,
+  Headphones,
+  Speaker,
+  Mouse,
+  UserPlus,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { DialogTitle } from "@/components/ui/dialog";
@@ -102,6 +108,12 @@ const navItems: MenuItem[] = [
           href: "/tienda?categoria=procesadores",
         },
         {
+          title: "Tarjetas madre",
+          desc: "Chipsets Intel y AMD, ATX, mATX, ITX.",
+          icon: CircuitBoard,
+          href: "/tienda?categoria=tarjetas-madre",
+        },
+        {
           title: "Memoria RAM",
           desc: "Kits DDR4 y DDR5 desde 16 GB hasta 128 GB.",
           icon: MemoryStick,
@@ -120,10 +132,16 @@ const navItems: MenuItem[] = [
           href: "/tienda?categoria=fuentes-de-poder",
         },
         {
-          title: "Gabinetes y enfriamiento",
-          desc: "Torres ATX, mATX y AIOs de 240 a 360 mm.",
-          icon: Fan,
+          title: "Gabinetes",
+          desc: "Torres ATX, mATX, ITX y E-ATX.",
+          icon: Box,
           href: "/tienda?categoria=gabinetes",
+        },
+        {
+          title: "Enfriamiento",
+          desc: "AIOs 240-360mm, air coolers y ventiladores.",
+          icon: Fan,
+          href: "/tienda?categoria=enfriamiento",
         },
         {
           title: "Monitores",
@@ -132,10 +150,28 @@ const navItems: MenuItem[] = [
           href: "/tienda?categoria=monitores",
         },
         {
+          title: "Periféricos",
+          desc: "Mouse, teclados, combos y conectores.",
+          icon: Mouse,
+          href: "/tienda?categoria=perifericos",
+        },
+        {
+          title: "Sonido",
+          desc: "Audífonos, bocinas y micrófonos.",
+          icon: Headphones,
+          href: "/tienda?categoria=sonido",
+        },
+        {
           title: "Accesorios",
-          desc: "Mouse, teclados, bocinas, audífonos y periféricos.",
+          desc: "Soportes, cables y adaptadores.",
           icon: Keyboard,
           href: "/tienda?categoria=accesorios",
+        },
+        {
+          title: "Kits",
+          desc: "Combos armados listos para usar.",
+          icon: Boxes,
+          href: "/tienda?categoria=kits",
         },
       ],
       footer: {
@@ -318,7 +354,7 @@ export function MorphingIslandNavbar() {
           >
             {/* Logo */}
             <a href="/" aria-label="Enigma Shop inicio" className="min-w-0 shrink">
-              <Logo />
+              <Logo compact={scrolled} />
             </a>
 
             {/* Desktop nav pills */}
@@ -390,7 +426,7 @@ export function MorphingIslandNavbar() {
               </button>
               <a
                 href="/cuenta"
-                aria-label="Cuenta"
+                aria-label="Mi cuenta"
                 className="hidden rounded-full p-2.5 text-muted-foreground hover:text-foreground sm:block"
               >
                 <User className="size-5" />
@@ -442,6 +478,13 @@ export function MorphingIslandNavbar() {
               >
                 <User className="size-4" /> Mi cuenta
               </a>
+              <a
+                href="/registro"
+                onClick={() => setMobile(false)}
+                className="mb-1 flex w-full items-center gap-2 rounded-xl px-4 py-3 text-left text-foreground hover:bg-navy/60"
+              >
+                <UserPlus className="size-4" /> Crear cuenta
+              </a>
               <div className="my-2 flex items-center gap-2">
                 <ThemeToggle size="md" />
                 <span className="text-sm text-muted-foreground">Tema</span>
@@ -485,7 +528,7 @@ export function MorphingIslandNavbar() {
                 <motion.div
                   layout
                   transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                  className={cn(activeItem.id === "productos" ? "w-[520px]" : "w-[370px]")}
+                  className={cn(activeItem.id === "productos" ? "w-[560px]" : "w-[370px]")}
                 >
                   {/* Header */}
                   <div className="p-4 pb-2">
