@@ -111,7 +111,12 @@ function translateAuthError(message: string | undefined): string {
     return "Demasiados intentos. Espera un momento e inténtalo de nuevo.";
   }
   if (m.includes("signups not allowed")) return "El registro está deshabilitado por el momento.";
-  if (m.includes("unable to validate email")) return "El correo no es válido.";
+  if (m.includes("unable to validate email") || (m.includes("email") && m.includes("is invalid"))) {
+    return "Ese correo no es válido. Revisa que el dominio esté bien escrito.";
+  }
+  if (m.includes("error sending confirmation email")) {
+    return "No pudimos enviar el correo de confirmación. Inténtalo más tarde o escríbenos por WhatsApp.";
+  }
   return "No se pudo completar la operación. Inténtalo de nuevo.";
 }
 
